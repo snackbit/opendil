@@ -720,7 +720,9 @@ Children: generic
 ```
 
 Use row for horizontal siblings such as a title and action, icon and value, or a
-short control group. Set align for vertical alignment and gap for spacing.
+short control group. Like box, row defaults to one theme spacing unit (4px in
+the stock theme). Set gap to override it, including gap={0} for a flush row.
+Set align for vertical alignment.
 Use wrap="wrap" when labels or controls may exceed available width. Avoid fixed
 heights for rows with wrapping content. A narrow display must retain all controls.
 

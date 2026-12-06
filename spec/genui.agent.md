@@ -156,8 +156,10 @@ Numeric padding/gap use 4px units. Numeric width/maxWidth/height use pixels;
 string dimensions use valid CSS lengths or percentages. Flex numbers are flex
 values, not pixel dimensions. Named radii are 4/6/8/12/16px and full rounding.
 Border defaults to 1px in the theme border color when enabled. Unspecified layout
-props retain component styling. Prefer positive integer columns; grids reduce
-columns responsively. `columns` has no useful grid effect on a row.
+props retain component styling. Box and row default to one theme spacing unit
+(4px in the stock theme); use `gap={0}` for flush children. Prefer positive integer
+columns; grids reduce columns responsively. `columns` has no useful grid effect
+on a row.
 
 Prefer `align="start"|"center"|"end"|"stretch"` and
 `justify="start"|"center"|"end"|"between"`. Use `wrap="wrap"` for wrapping rows.

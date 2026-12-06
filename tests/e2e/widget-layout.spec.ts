@@ -136,6 +136,39 @@ test("rows align their contents and metric cards have readable spacing", async (
   ).toBe(0);
 });
 
+test("rows space an icon and label by default and honor authored gaps", async ({
+  page,
+}) => {
+  const output = await hostWorkbench(page);
+  const editor = page.getByRole("textbox", { name: "DIL source", exact: true });
+  const rows = [
+    { label: "Default gap", attribute: "", pixels: 4 },
+    { label: "Flush gap", attribute: " gap={0}", pixels: 0 },
+    { label: "Wider gap", attribute: " gap={2}", pixels: 8 },
+  ];
+  await replaceSource(
+    page,
+    editor,
+    [
+      "<box gap={2}>",
+      ...rows.map(
+        ({ label, attribute }) =>
+          `<row align="center"${attribute}><icon name="check-circle-2" color="success"/><text>${label}</text></row>`,
+      ),
+      "</box>",
+    ].join("\n"),
+  );
+  for (const { label, pixels } of rows) {
+    const text = output.getByText(label, { exact: true });
+    const row = output
+      .locator('[data-d-component="row"]')
+      .filter({ hasText: label });
+    const icon = await bounds(row.locator("svg"));
+    const content = await bounds(text);
+    expect(content.x - icon.x - icon.width, label).toBeCloseTo(pixels, 0);
+  }
+});
+
 // Values that come from expressions wait for QuickJS, so each widget is
 // pending at its first commit.
 const PENDING_WIDGETS = [
