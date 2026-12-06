@@ -246,7 +246,7 @@
   flex-direction: column;
   min-width: 0;
 }
-.dil-layout:where([data-d-component="box"]) {
+.dil-layout:where([data-d-component="box"], [data-d-component="row"]) {
   gap: var(--dil-spacing, 4px);
 }
 .dil-row {
