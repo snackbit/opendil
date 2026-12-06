@@ -1,5 +1,11 @@
 # @snackbit/opendil
 
+## 0.4.3
+
+### Patch Changes
+
+- 03935aa: Give rows the same default spacing as boxes so adjacent icons and labels do not touch. Explicit gaps, including `gap={0}`, still take precedence.
+
 ## 0.4.2
 
 ### Patch Changes
