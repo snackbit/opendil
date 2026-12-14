@@ -1,0 +1,122 @@
+/*
+ * The landing demo's static source view (source-lines.tsx). It mirrors the playground's Monaco
+ * editor: 12px IBM Plex Mono on 21px lines with 16px vertical padding (source-reveal.ts scrolls
+ * by these numbers), the editor's surface, gutter and line highlight from the site tokens, and the
+ * token colours of the opendil-light and opendil-dark themes in
+ * components/workbench/editor/monaco-setup.ts, including Monaco's default bracket-pair colours.
+ */
+.od-source-view {
+  --od-tk-keyword: #4935d0;
+  --od-tk-string: #16794b;
+  --od-tk-number: #9a5b00;
+  --od-tk-delimiter: #000000;
+  --od-tk-bracket-1: #0431fa;
+  --od-tk-bracket-2: #319331;
+  --od-tk-bracket-3: #7b3814;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  background: var(--od-surface-subtle);
+  color: var(--od-text);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--od-text-muted) 45%, transparent)
+    transparent;
+}
+:root.dark .od-source-view,
+:root[data-theme="dark"] .od-source-view {
+  --od-tk-keyword: #c5a7ff;
+  --od-tk-string: #91d7af;
+  --od-tk-number: #f2b685;
+  --od-tk-delimiter: #dcdcdc;
+  --od-tk-bracket-1: #ffd700;
+  --od-tk-bracket-2: #da70d6;
+  --od-tk-bracket-3: #179fff;
+}
+.od-source-view:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -2px;
+}
+.od-source-view pre {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 16px 16px 16px 0;
+  background: none;
+  color: inherit;
+  font: 12px/21px var(--od-font-code);
+  white-space: pre;
+  tab-size: 2;
+  counter-reset: od-source-line;
+}
+.od-source-view code {
+  font: inherit;
+}
+.od-source-line {
+  position: relative;
+  display: block;
+  min-height: 21px;
+  padding-left: 56px;
+}
+.od-source-line::before {
+  counter-increment: od-source-line;
+  content: counter(od-source-line);
+  position: absolute;
+  left: 0;
+  width: 34px;
+  color: var(--od-text-muted);
+  text-align: right;
+  user-select: none;
+}
+.od-source-line[data-current] {
+  background: var(--od-surface-muted);
+}
+.od-source-caret {
+  display: inline-block;
+  width: 2px;
+  height: 15px;
+  margin-right: -2px;
+  vertical-align: -3px;
+  background: var(--od-accent);
+}
+.od-tk-keyword {
+  color: var(--od-tk-keyword);
+}
+.od-tk-string {
+  color: var(--od-tk-string);
+}
+.od-tk-number {
+  color: var(--od-tk-number);
+}
+.od-tk-comment {
+  color: var(--od-text-muted);
+}
+.od-tk-bold {
+  font-weight: 700;
+}
+.od-tk-delimiter {
+  color: var(--od-tk-delimiter);
+}
+.od-tk-bracket-1 {
+  color: var(--od-tk-bracket-1);
+}
+.od-tk-bracket-2 {
+  color: var(--od-tk-bracket-2);
+}
+.od-tk-bracket-3 {
+  color: var(--od-tk-bracket-3);
+}
+@media (max-width: 767px) {
+  .od-source-line {
+    padding-left: 44px;
+  }
+  .od-source-line::before {
+    width: 30px;
+  }
+}
+@media (forced-colors: active) {
+  .od-source-caret {
+    background: CanvasText;
+  }
+}

@@ -8,6 +8,7 @@ import {
   SegmentedControl,
   ShellScope,
 } from "@/components/workbench/shell-scope";
+import { useSiteTheme } from "@/components/site/site-theme";
 import { useVisibleExample } from "./use-visible-example";
 
 const CustomizationPreview = dynamic(() => import("./customization-preview"), {
@@ -27,7 +28,10 @@ export function CustomizationPlayground({
 }: CustomizationPlaygroundProps) {
   const { root, visible } = useVisibleExample();
   const [mode, setMode] = useState<"host" | "shadow">("shadow");
-  const [appearance, setAppearance] = useState<"light" | "dark">("light");
+  // The preview follows the site theme until the reader picks one.
+  const site = useSiteTheme();
+  const [chosenAppearance, setAppearance] = useState<"light" | "dark">();
+  const appearance = chosenAppearance ?? site;
   const [primary, setPrimary] = useState<string>(palette[0]);
   const [label, setLabel] = useState("Release note");
   const [emphasis, setEmphasis] = useState<"normal" | "prominent">("normal");

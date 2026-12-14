@@ -11,9 +11,12 @@ import type {
 import { exampleById, type ExampleId } from "@/lib/examples/catalog";
 import { generatedSource } from "@/lib/examples/generated";
 import {
+  DEFAULT_PRIMARY,
   DemoRenderer,
+  type OutputAppearance,
   type RenderMode,
 } from "@/components/playback/demo-renderer";
+import { useSiteTheme } from "@/components/site/site-theme";
 import { DemoSettings } from "@/components/playback/demo-settings";
 import { PlaybackControls } from "@/components/playback/playback-controls";
 import { useReplay } from "@/components/playback/use-replay";
@@ -78,14 +81,23 @@ export function Workbench({ initialId, source: original }: WorkbenchProps) {
     [scrollPadding, setScrollPadding] = useState(0);
   const [updateInterval, setUpdateInterval] =
     useState<UpdateInterval>("instant");
-  const [appearance, setAppearance] = useState<"light" | "dark">("light"),
-    [primary, setPrimary] = useState(
-      example.id === "customization" ? "#156f55" : "#202020",
-    ),
+  // Output appearance and primary follow the site theme until the visitor picks them; Reset clears the choice.
+  const [chosenAppearance, setAppearance] = useState<OutputAppearance>(),
+    [chosenPrimary, setPrimary] = useState<string>(),
     [radius, setRadius] = useState(12),
     [buttonClass, setButtonClass] = useState(
       example.id === "customization" ? "rounded-full" : "rounded-md",
     );
+  const site = useSiteTheme();
+  const appearance = chosenAppearance ?? site;
+  // The customization example ships its own brand colour, with a lighter tint for dark output.
+  const primary =
+    chosenPrimary ??
+    (example.id === "customization"
+      ? appearance === "dark"
+        ? "#a7f3d0"
+        : "#156f55"
+      : DEFAULT_PRIMARY[appearance]);
   const [fullEditor, setFullEditor] = useState(initial.length < 100000);
   const replay = useReplay(source, example.id);
   const {
@@ -166,8 +178,8 @@ export function Workbench({ initialId, source: original }: WorkbenchProps) {
     setSource(exampleSource);
     storeDraft(example.id, exampleSource);
     resetReplay(exampleSource.length);
-    setAppearance("light");
-    setPrimary(example.id === "customization" ? "#156f55" : "#202020");
+    setAppearance(undefined);
+    setPrimary(undefined);
     setRadius(12);
     setButtonClass(
       example.id === "customization" ? "rounded-full" : "rounded-md",
@@ -189,135 +201,138 @@ export function Workbench({ initialId, source: original }: WorkbenchProps) {
     [resetReplay, source.length],
   );
   return (
-    <div className="od-demo-workspace">
-      <StreamingWorkbench
-        scrollPadding={scrollPadding}
-        fraction={source.length ? Math.min(1, offset / source.length) : 1}
-        run={run}
-        selection={
-          <ExamplePicker
-            value={example.id}
-            onChange={choose}
-            compact
-            filename
-          />
-        }
-        actions={
-          <>
-            <PlaybackControls
-              rate={tokensPerSecond}
-              onRate={setTokensPerSecond}
-              running={running}
-              complete={complete}
-              preparing={preparing}
-              onPause={pause}
-              onReplay={play}
-              onFinish={finish}
-              onReset={reset}
-              disabled={example.id === "customization"}
+    <div className="od-demo-workspace" data-output-appearance={appearance}>
+      <div className="od-frame">
+        <StreamingWorkbench
+          scrollPadding={scrollPadding}
+          fraction={source.length ? Math.min(1, offset / source.length) : 1}
+          run={run}
+          selection={
+            <ExamplePicker
+              value={example.id}
+              onChange={choose}
+              compact
+              filename
             />
-            <DemoSettings
-              enabled={progressiveReveal}
-              staggerMs={staggerMs}
-              durationMs={durationMs}
-              tokensPerSecond={tokensPerSecond}
-              benchmark={benchmark}
-              stressSpeed={stressSpeed}
-              mode={mode}
-              customization={example.id === "customization"}
-              autoScroll={autoScroll}
-              onEnabled={setProgressiveReveal}
-              onStagger={setStaggerMs}
-              onDuration={setDurationMs}
-              onRate={setTokensPerSecond}
-              onStress={setStressSpeed}
-              onMode={setMode}
-              onAutoScroll={setAutoScroll}
-              scrollBehavior={scrollBehavior}
-              scrollPadding={scrollPadding}
-              onScrollBehavior={setScrollBehavior}
-              onScrollPadding={setScrollPadding}
-              updateInterval={updateInterval}
-              onUpdateInterval={setUpdateInterval}
-            >
-              <AppearanceSettings
-                classNamesEnabled={mode !== "isolated"}
-                appearance={appearance}
-                primary={primary}
-                radius={radius}
-                buttonClass={buttonClass}
-                onAppearance={setAppearance}
-                onPrimary={setPrimary}
-                onRadius={setRadius}
-                onButtonClass={setButtonClass}
+          }
+          actions={
+            <>
+              <PlaybackControls
+                rate={tokensPerSecond}
+                onRate={setTokensPerSecond}
+                running={running}
+                complete={complete}
+                preparing={preparing}
+                onPause={pause}
+                onReplay={play}
+                onFinish={finish}
+                onReset={reset}
+                disabled={example.id === "customization"}
               />
-            </DemoSettings>
-          </>
-        }
-        source={
-          fullEditor ? (
-            <SourceEditor
-              value={draft}
-              onChange={edit}
-              onRun={apply}
-              generatedLength={
-                draft === source && !complete ? offset : undefined
-              }
-            />
-          ) : (
-            <div className="od-large-source">
-              <pre>{draft.slice(0, 1200)}</pre>
-              <ShellScope>
-                <Button size="sm" variant="outline" onClick={openEditor}>
-                  Edit full source
-                </Button>
-              </ShellScope>
-            </div>
-          )
-        }
-        preview={
-          <>
-            {example.id === "customization" ? (
-              <CustomizationDemo
-                key={`${run}:${mode}`}
-                text={source}
-                appearance={appearance}
-                primary={primary}
-                radius={radius}
-                buttonClass={buttonClass}
-                onAppearance={setAppearance}
-                mode={mode === "shadow" ? "shadow" : "host"}
-                progressiveReveal={reveal}
+              <DemoSettings
+                enabled={progressiveReveal}
+                staggerMs={staggerMs}
+                durationMs={durationMs}
+                tokensPerSecond={tokensPerSecond}
+                benchmark={benchmark}
+                stressSpeed={stressSpeed}
+                mode={mode}
+                customization={example.id === "customization"}
+                autoScroll={autoScroll}
+                onEnabled={setProgressiveReveal}
+                onStagger={setStaggerMs}
+                onDuration={setDurationMs}
+                onRate={setTokensPerSecond}
+                onStress={setStressSpeed}
+                onMode={setMode}
+                onAutoScroll={setAutoScroll}
+                scrollBehavior={scrollBehavior}
+                scrollPadding={scrollPadding}
+                onScrollBehavior={setScrollBehavior}
+                onScrollPadding={setScrollPadding}
+                updateInterval={updateInterval}
+                onUpdateInterval={setUpdateInterval}
+              >
+                <AppearanceSettings
+                  classNamesEnabled={mode !== "isolated"}
+                  appearance={appearance}
+                  primary={primary}
+                  radius={radius}
+                  buttonClass={buttonClass}
+                  onAppearance={setAppearance}
+                  onPrimary={setPrimary}
+                  onRadius={setRadius}
+                  onButtonClass={setButtonClass}
+                />
+              </DemoSettings>
+            </>
+          }
+          source={
+            fullEditor ? (
+              <SourceEditor
+                value={draft}
+                onChange={edit}
+                onRun={apply}
+                generatedLength={
+                  draft === source && !complete ? offset : undefined
+                }
               />
             ) : (
-              <DemoRenderer
-                key={instance}
-                text={source.slice(0, offset)}
-                isStreaming={!complete}
-                mode={mode}
-                appearance={appearance}
-                primary={primary}
-                radius={radius}
-                buttonClass={buttonClass}
-                ref={renderer}
-                progressiveReveal={reveal}
-                autoScroll={scrolling}
-                onFollowChange={setFollowing}
-                updateInterval={updateInterval}
-                onError={report}
-              />
-            )}
-            {example.id === "isolation" && (
-              <DemoRenderer
-                key={mode}
-                text={neighbor}
-                mode={mode}
-                progressiveReveal={reveal}
-              />
-            )}
-          </>
-        }
-      />
+              <div className="od-large-source">
+                <pre>{draft.slice(0, 1200)}</pre>
+                <ShellScope>
+                  <Button size="sm" variant="outline" onClick={openEditor}>
+                    Edit full source
+                  </Button>
+                </ShellScope>
+              </div>
+            )
+          }
+          preview={
+            <>
+              {example.id === "customization" ? (
+                <CustomizationDemo
+                  key={`${run}:${mode}`}
+                  text={source}
+                  appearance={appearance}
+                  primary={primary}
+                  radius={radius}
+                  buttonClass={buttonClass}
+                  onAppearance={setAppearance}
+                  mode={mode === "shadow" ? "shadow" : "host"}
+                  progressiveReveal={reveal}
+                />
+              ) : (
+                <DemoRenderer
+                  key={instance}
+                  text={source.slice(0, offset)}
+                  isStreaming={!complete}
+                  mode={mode}
+                  appearance={appearance}
+                  primary={primary}
+                  radius={radius}
+                  buttonClass={buttonClass}
+                  ref={renderer}
+                  progressiveReveal={reveal}
+                  autoScroll={scrolling}
+                  onFollowChange={setFollowing}
+                  updateInterval={updateInterval}
+                  onError={report}
+                />
+              )}
+              {example.id === "isolation" && (
+                <DemoRenderer
+                  key={mode}
+                  text={neighbor}
+                  mode={mode}
+                  appearance={appearance}
+                  progressiveReveal={reveal}
+                />
+              )}
+            </>
+          }
+        />
+      </div>
       {example.group === "Advanced" && (
         <ShellScope className="od-demo-extra-controls">
           <SegmentedControl

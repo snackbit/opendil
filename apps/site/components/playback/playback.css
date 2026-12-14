@@ -13,13 +13,31 @@
   color-scheme: inherit;
   background: transparent;
 }
-.od-controls button[data-slot="button"] {
-  border-radius: 8px;
+.od-controls button:is([data-slot="button"], [data-slot="popover-trigger"]) {
+  border-radius: var(--od-radius-md);
   box-shadow: none;
   transition:
     color 140ms,
     background-color 140ms,
     border-color 140ms;
+}
+/* Ghost buttons (Replay, Reset, settings) show hover and press with a fill, not only colour. */
+.od-controls button[data-variant="ghost"]:hover:not(:disabled) {
+  background-color: var(--od-surface-muted);
+}
+.od-controls button[data-variant="ghost"]:active:not(:disabled) {
+  background-color: var(--od-border);
+}
+/* The package draws its focus ring with box-shadow, which the rules here remove. */
+.od-controls
+  :is(
+    button,
+    [data-slot="slider-thumb"],
+    [data-slot="checkbox"],
+    [data-slot="input"]
+  ):focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
 }
 .od-controls [data-slot="input"] {
   border-radius: 8px;
@@ -81,6 +99,7 @@
 }
 .od-controls .od-demo-settings {
   padding: 12px;
+  border-radius: var(--od-radius-md);
   font-size: 12px;
   line-height: 1.4;
 }

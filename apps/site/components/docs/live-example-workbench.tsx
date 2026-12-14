@@ -17,6 +17,7 @@ import { PlaybackControls } from "@/components/playback/playback-controls";
 import { StreamProgress } from "@/components/playback/stream-progress";
 import { useDemoOptions } from "@/components/playback/use-demo-options";
 import { useReplay } from "@/components/playback/use-replay";
+import { useSiteTheme } from "@/components/site/site-theme";
 import { SourceEditor } from "@/components/workbench/editor/source-editor";
 import { ShellScope } from "@/components/workbench/shell-scope";
 import { SplitPanes } from "@/components/workbench/split-panes";
@@ -59,6 +60,8 @@ export default function LiveExampleWorkbench({
   const [requestedReplay, requestReplay] = useState(false);
   const [pane, setPane] = useState("preview");
   const options = useDemoOptions();
+  // The renderer follows the site theme by default; the pane canvas reads the same value.
+  const appearance = useSiteTheme();
   // The page chooses the starting mode until the reader picks one in the settings.
   const [chosenMode, setChosenMode] = useState<RenderMode | undefined>();
   const mode = chosenMode ?? initialMode ?? options.mode;
@@ -128,6 +131,7 @@ export default function LiveExampleWorkbench({
       onValueChange={choosePane}
       data-active-pane={pane}
       data-render-mode={mode}
+      data-output-appearance={appearance}
     >
       <ShellScope className="od-hero-demo-toolbar od-demo-actions">
         <PlaybackControls
@@ -198,6 +202,7 @@ export default function LiveExampleWorkbench({
               <DemoRenderer
                 key={`${documentKey}:${mode}`}
                 mode={mode}
+                appearance={appearance}
                 text={text}
                 isStreaming={!complete}
                 progressiveReveal={options.reveal}

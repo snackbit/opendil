@@ -4,9 +4,26 @@
  * components/site/motion/. Browsers without the View Transitions API switch instantly.
  */
 
-/* Clicks reach the live page while a transition runs instead of landing on the overlay. */
+/*
+ * While a transition runs, Chromium delivers clicks to <html> even with this rule, so the live
+ * page misses them: about 250ms for a route change, accepted because the header layout moves
+ * between sections. The theme reveal skips itself and replays the click (theme-transition.ts).
+ */
 ::view-transition {
   pointer-events: none;
+}
+
+/*
+ * Once a <ViewTransition> is mounted, React runs a view transition for every navigation, and
+ * the browser would cross-fade the whole page for 250ms even on links that carry no type. The
+ * page root therefore never animates: the old image is dropped and the new one shows at once.
+ * The theme reveal keeps the old image, because its circle grows over it.
+ */
+:root:not([data-od-theme-reveal])::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
 }
 
 /* Route: the old page leaves fast; the new one fades in while rising 8px. */

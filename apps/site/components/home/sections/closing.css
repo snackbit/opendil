@@ -1,0 +1,216 @@
+/* Closing card: blurred glass with the install and agent panels. Loads after sections.css. */
+.od-closing {
+  padding-block: 96px 112px;
+}
+.od-closing-card {
+  display: grid;
+  /* The left column keeps both actions on one row; the right one fits the install line. */
+  grid-template-columns: minmax(376px, 5fr) minmax(0, 6fr);
+  gap: 40px 56px;
+  padding: 48px;
+  border-radius: 20px;
+}
+.od-closing-intro h2 {
+  margin: 0 0 12px;
+  font: 600 clamp(30px, 2.5vw + 16px, 46px) / 1.08 var(--od-font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.od-closing-intro .od-eyebrow {
+  margin-bottom: 20px;
+}
+.od-closing-intro > p {
+  margin: 0;
+  color: var(--od-text-secondary);
+}
+.od-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 28px 24px;
+}
+.od-closing-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--od-border-strong);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 140ms,
+    border-color 140ms;
+}
+.od-closing-actions a:hover {
+  background: var(--od-surface-subtle);
+  border-color: var(--od-text-muted);
+}
+.od-closing-actions a:active {
+  background: var(--od-surface-muted);
+}
+/* Neutral high-contrast fill: violet stays for light and state. */
+.od-home .od-closing-actions a[data-primary] {
+  border-color: transparent;
+  background: var(--od-text);
+  color: var(--od-canvas);
+}
+.od-home .od-closing-actions a[data-primary]:hover {
+  background: color-mix(in srgb, var(--od-text) 86%, var(--od-canvas));
+}
+.od-home .od-closing-actions a[data-primary]:active {
+  background: color-mix(in srgb, var(--od-text) 74%, var(--od-canvas));
+}
+.od-closing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font: 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+/* Light theme: the card lifts off the canvas instead of tinting it darker. */
+:root:not(.dark, [data-theme="dark"]) .od-closing-card {
+  background-image: none;
+  box-shadow: var(--od-glass-highlight), var(--od-shadow-showcase);
+}
+
+/* Segmented tablist (closing-tabs.tsx). */
+.od-closing-tabs {
+  min-width: 0;
+}
+.od-closing-tablist {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: var(--od-radius-lg);
+  background: var(--od-surface-muted);
+}
+.od-closing-tablist [role="tab"] {
+  height: 32px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--od-radius-md);
+  background: transparent;
+  color: var(--od-text-secondary);
+  font: 500 13px var(--od-font-body);
+  cursor: pointer;
+  transition:
+    color 140ms,
+    background-color 140ms;
+}
+.od-closing-tablist [role="tab"]:hover {
+  color: var(--od-text);
+}
+.od-closing-tablist [role="tab"]:active {
+  background: color-mix(in srgb, var(--od-surface) 50%, transparent);
+}
+.od-closing-tablist [role="tab"][aria-selected="true"] {
+  background: var(--od-surface);
+  color: var(--od-text);
+  box-shadow: var(--od-shadow-raised);
+}
+.od-closing-tablist [role="tab"]:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
+}
+
+/* The install block: code keeps its lines and scrolls sideways; insets match the snippets. */
+.od-closing .od-code-sample {
+  border-radius: var(--od-radius-lg);
+}
+.od-closing .od-code-sample-header {
+  padding: 4px 8px 4px 20px;
+}
+.od-closing .od-code-sample pre {
+  padding: 20px;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+.od-closing .od-code-sample pre:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -2px;
+}
+.od-closing-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--od-text-secondary);
+}
+.od-closing-note code {
+  font: 0.92em var(--od-font-code);
+}
+.od-agent-prompt {
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-lg);
+  background: var(--od-surface);
+  font-size: 13px;
+}
+.od-agent-prompt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 8px 4px 20px;
+  border-bottom: 1px solid var(--od-border);
+  color: var(--od-text-secondary);
+}
+/* The prompt is prose to paste, not code, so it wraps. */
+.od-agent-prompt p {
+  margin: 0;
+  padding: 20px;
+  font: 13px/1.6 var(--od-font-code);
+  overflow-wrap: anywhere;
+}
+.od-home .od-agent-prompt .od-text-link {
+  display: inline-block;
+  margin: 0 20px 20px;
+  font-size: 13px;
+}
+
+@media (max-width: 1023px) {
+  .od-closing-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 40px 32px;
+  }
+}
+@media (max-width: 639px) {
+  .od-closing {
+    padding-block: 64px;
+  }
+  .od-closing-card {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+  .od-closing-actions a {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+@media (pointer: coarse) {
+  .od-closing-tablist [role="tab"],
+  .od-closing .od-copy {
+    min-height: 40px;
+  }
+}
+/*
+ * Only the selected panel shows while scripting is on (also before hydration). Without
+ * JavaScript the tabs cannot switch: both panels show, one under the other. Not the `hidden`
+ * attribute: Tailwind's preflight hides it with a layered !important nothing here can undo.
+ */
+@media (scripting: enabled) {
+  .od-closing-tabs [role="tabpanel"]:not([data-active]) {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .od-closing-tablist {
+    display: none;
+  }
+  .od-closing-tabs [role="tabpanel"] + [role="tabpanel"] {
+    margin-top: 24px;
+  }
+}

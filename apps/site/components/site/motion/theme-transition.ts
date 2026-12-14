@@ -69,15 +69,40 @@ export function switchTheme(apply: () => void, origin: Element) {
         },
       );
     })
-    // A second toggle or a navigation skips this transition; the theme still applies.
+    // A navigation, or a click forwarded below, skips this transition; the theme still applies.
     .catch(() => {});
+  document.addEventListener("click", forwardClick, true);
   const finish = () => {
     // A newer reveal may already own the attribute.
     if (activeReveal !== transition) return;
     activeReveal = null;
+    document.removeEventListener("click", forwardClick, true);
     root.removeAttribute(revealAttribute);
   };
   transition.finished.then(finish, finish);
+}
+
+/*
+ * While a view transition runs, the browser hit-tests its pseudo-element tree, so every click
+ * lands on <html> and the live page never sees it. During the reveal, a click ends the
+ * animation and is replayed on the control under the pointer once the live page is back.
+ */
+function forwardClick(event: MouseEvent) {
+  const transition = activeReveal;
+  if (
+    !transition ||
+    !event.isTrusted ||
+    event.target !== document.documentElement
+  )
+    return;
+  const { clientX: x, clientY: y } = event;
+  transition.skipTransition();
+  const replay = () =>
+    requestAnimationFrame(() => {
+      const target = document.elementFromPoint(x, y)?.closest("a, button");
+      if (target instanceof HTMLElement) target.click();
+    });
+  transition.finished.then(replay, replay);
 }
 
 /**

@@ -11,6 +11,44 @@
 :root[data-theme="dark"] .od-stream-demo {
   --od-preview-canvas: #171717;
 }
+/*
+ * The playground and docs examples name their output appearance, which the visitor can set apart
+ * from the site theme. The pane canvas follows the output, so padding and output never disagree.
+ */
+:root [data-output-appearance="light"] .od-stream-demo,
+:root .od-stream-demo[data-output-appearance="light"] {
+  --od-preview-canvas: #ffffff;
+}
+:root [data-output-appearance="dark"] .od-stream-demo,
+:root .od-stream-demo[data-output-appearance="dark"] {
+  --od-preview-canvas: #171717;
+}
+/* The pane's scrollbar follows the output too. */
+:root [data-output-appearance="light"] .od-hero-preview,
+:root .od-stream-demo[data-output-appearance="light"] .od-hero-preview {
+  color-scheme: light;
+}
+:root [data-output-appearance="dark"] .od-hero-preview,
+:root .od-stream-demo[data-output-appearance="dark"] .od-hero-preview {
+  color-scheme: dark;
+}
+/*
+ * Renderers that demonstrate independence from the chosen output (the customization demo's
+ * neighbours) follow the site theme, so they sit on the site's own canvas inside the pane.
+ */
+.od-site-neighbor {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-md);
+  background: #ffffff;
+  color-scheme: light;
+}
+:root.dark .od-site-neighbor,
+:root[data-theme="dark"] .od-site-neighbor {
+  background: #171717;
+  color-scheme: dark;
+}
 .od-hero-demo-toolbar {
   min-height: 40px;
   display: flex;
@@ -139,7 +177,7 @@
   padding: 4px 8px;
   border: 1px solid var(--od-border-strong);
   background: var(--od-surface);
-  border-radius: 4px;
+  border-radius: var(--od-radius-md);
   gap: 8px;
   font: 11px var(--od-font-code);
   user-select: none;
@@ -178,7 +216,7 @@
   min-height: 28px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--od-radius-md);
   background: transparent;
   color: var(--od-text-secondary);
   font: 11px var(--od-font-code);
@@ -267,7 +305,8 @@
   );
   margin: 24px auto 64px;
 }
-.od-demo-workspace > .od-stream-demo {
+/* The playground workbench sits in the shared static frame (components/site/frame.css). */
+.od-demo-workspace .od-frame > .od-stream-demo {
   border: 1px solid var(--od-border);
 }
 .od-demo-extra-controls {
@@ -280,7 +319,7 @@
 .od-workbench-loading {
   display: grid;
   place-items: center;
-  height: 744px;
+  height: 746px;
   border: 1px solid var(--od-border);
   border-radius: 12px;
   background: var(--od-surface-subtle);
@@ -299,6 +338,9 @@
   }
   .od-demo-actions {
     flex-wrap: wrap;
+  }
+  .od-workbench-loading {
+    height: 778px;
   }
 }
 @media (max-width: 767px) {
@@ -332,7 +374,26 @@
   .od-hero-output {
     padding: 20px;
   }
+  /* The playground toolbar grows with its rows instead of a fixed height. */
+  .od-demo-workspace .od-hero-demo-toolbar {
+    height: auto;
+    padding-block: 8px;
+    row-gap: 6px;
+  }
   .od-workbench-loading {
-    height: 1056px;
+    height: 1049px;
+  }
+}
+/* The four playback actions stay on one row on the narrowest phones. */
+@media (max-width: 359px) {
+  .od-demo-workspace .od-hero-demo-toolbar {
+    padding-inline: 12px;
+  }
+  .od-demo-workspace .od-demo-actions {
+    gap: 4px;
+  }
+  .od-demo-workspace .od-demo-actions button[data-slot="popover-trigger"] {
+    width: 28px;
+    height: 28px;
   }
 }

@@ -19,8 +19,9 @@ export default function StaticSearchDialog(props: SharedProps) {
   const search = useStaticSearch({ from: basePath + "/api/search/" });
   return (
     <SearchDialog {...search} {...props}>
+      {/* A blurred glass palette (docs.css) over the dimmed page (Fumadocs' overlay token). */}
       <SearchDialogOverlay />
-      <SearchDialogContent>
+      <SearchDialogContent className="od-glass od-glass-edge od-search-palette">
         <SearchDialogHeader>
           <SearchDialogIcon />
           <SearchDialogInput />

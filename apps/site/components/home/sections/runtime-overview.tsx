@@ -1,61 +1,21 @@
-import { Activity, Cpu, Layers, ShieldCheck } from "lucide-react";
+import { Activity, Cpu, Layers } from "lucide-react";
 import Link from "next/link";
-
-/** The three product promises below the live preview. */
-export function Highlights() {
-  return (
-    <section className="od-section od-container">
-      <div className="od-columns">
-        <div className="od-column">
-          <Activity className="od-feature-icon" size={20} aria-hidden="true" />
-          <h3>Useful before it’s finished.</h3>
-          <p>
-            Readers can interact with content that has arrived while the rest
-            keeps streaming. Pass in the growing text; OpenDIL handles the
-            rendering.
-          </p>
-        </div>
-        <div className="od-column">
-          <Layers className="od-feature-icon" size={20} aria-hidden="true" />
-          <h3>More than a text response.</h3>
-          <p>
-            Mix Markdown, charts, tables, diagrams, and form controls. Add
-            reactive state and expressions to make the document respond to its
-            reader.
-          </p>
-        </div>
-        <div className="od-column">
-          <ShieldCheck
-            className="od-feature-icon"
-            size={20}
-            aria-hidden="true"
-          />
-          <h3>A boundary you can inspect.</h3>
-          <p>
-            The default renderer uses a sandboxed iframe and bounded expression
-            workers. Choose host or shadow mode when your application needs
-            custom components.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
+import { PlayOnce } from "./play-once";
+import "./sections.css";
 
 /** "Under the hood": prefix memoization, virtualization, and rendering modes. */
 export function RuntimeOverview() {
   return (
-    <section className="od-section od-container">
+    <section className="od-section od-runtime od-container">
       <div className="od-eyebrow">UNDER THE HOOD</div>
-      <h2>Performant prefix memoization and virtualization</h2>
+      <h2>Only the new chunk is parsed.</h2>
       <p className="od-section-intro">
         Send the growing source prefix. OpenDIL keeps the parsed document and
         existing control state, then processes the new suffix.
       </p>
-      <div
+      <PlayOnce
         className="od-runtime-diagram"
-        role="figure"
-        aria-label="A cached source prefix and a new chunk feed the parser, worker, and visible interface"
+        label="A cached source prefix and a new chunk feed the parser, worker, and visible interface"
       >
         <div className="od-prefix-graphic">
           <span className="od-prefix-cached">
@@ -64,6 +24,10 @@ export function RuntimeOverview() {
           <span className="od-prefix-new">New chunk</span>
         </div>
         <div className="od-runtime-path">
+          <span className="od-runtime-chunk" aria-hidden="true">
+            chunk
+          </span>
+          <i className="od-runtime-connector" aria-hidden="true" />
           <span>
             <Layers size={18} /> Incremental parser
           </span>
@@ -76,7 +40,7 @@ export function RuntimeOverview() {
             <Activity size={18} /> React interface
           </span>
         </div>
-      </div>
+      </PlayOnce>
       <div className="od-runtime-details">
         <div>
           <h3>Reuse the prefix</h3>

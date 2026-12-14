@@ -28,9 +28,15 @@
   justify-content: flex-end;
   height: auto;
 }
+/* These bars are scopes themselves, whose transparent fill (playback.css) would hide the toolbar's. */
+.od-doc-workbench .od-hero-demo-toolbar.dil-scope,
+.od-doc-workbench .od-doc-editor-actions.dil-scope {
+  background: var(--od-surface-subtle);
+}
 /*
  * Source and preview side by side only when the source pane fits the examples' longest lines
- * (about 100 characters, 760px) and the preview keeps at least 480px. The block's container width
+ * (about 100 characters, 760px) and the preview keeps at least 480px, plus 20px for the frame's
+ * bezel and borders (live-example-island.tsx). The block's container width
  * (not the viewport) decides, because the article width depends on the sidebar and outline.
  * Selectors outrank the playground's .od-stream-demo rules in workbench.css, whatever the CSS order.
  */
@@ -58,8 +64,8 @@
 .od-doc-pane-tabs {
   display: none;
 }
-/* Too narrow for both panes (760px + 480px): source above preview, each at full width. */
-@container (max-width: 1239px) {
+/* Too narrow for both panes (760px + 480px + 20px of frame): source above preview, full width. */
+@container (max-width: 1259px) {
   .od-live-example .od-doc-workbench .od-hero-demo {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 320px 520px;
@@ -75,7 +81,11 @@
   }
 }
 /* Phone widths: one pane at a time, switched by the Source/Preview tabs. */
-@container (max-width: 640px) {
+@container (max-width: 650px) {
+  .od-doc-workbench .od-hero-demo-toolbar {
+    padding-block: 8px;
+    row-gap: 6px;
+  }
   .od-doc-pane-tabs {
     display: block;
     padding: 8px;

@@ -1,0 +1,487 @@
+/*
+ * The landing sections below the hero: shared section rhythm, the works-with row, the runtime
+ * diagram and example cards. Pillars and the closing card have pillars.css and closing.css.
+ * Shared landing rules (eyebrow, text links) live in ../home.css. Every section uses the plain
+ * .od-container box, so its content shares the hero frame's left and right edges.
+ */
+/*
+ * The generated interface's own canvas per appearance (as in the workbench): the backing behind
+ * example captures (example-capture.tsx) and the pillar 02 render.
+ */
+.od-home {
+  --od-output-light: #fff;
+  --od-output-dark: #171717;
+}
+.od-section {
+  padding-block: 96px;
+}
+.od-section > h2,
+.od-section-top h2 {
+  margin: 0 0 16px;
+  font: 600 clamp(30px, 2.5vw + 16px, 46px) / 1.08 var(--od-font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.od-section .od-eyebrow {
+  margin-bottom: 20px;
+}
+.od-section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+.od-section-top h2 {
+  margin-bottom: 0;
+}
+.od-section-intro {
+  color: var(--od-text-secondary);
+  max-width: 640px;
+  margin: 0 0 40px;
+}
+.od-section-top .od-section-intro {
+  margin: 16px 0 0;
+}
+.od-home :is(.od-works-with, .od-section, .od-closing) a:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 3px;
+}
+/* Text links brighten on hover, and with the card they sit in. */
+.od-home :is(.od-section, .od-closing) .od-text-link {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color 140ms,
+    text-decoration-color 140ms;
+}
+.od-home :is(.od-section, .od-closing) .od-text-link:hover,
+.od-home .od-example-card:hover .od-text-link {
+  color: var(--od-text);
+  text-decoration-color: currentColor;
+}
+.od-home :is(.od-section, .od-closing) .od-text-link:active {
+  color: var(--od-text-secondary);
+}
+
+/* Works-with row: a quiet strip of links under the hero. */
+.od-works-with {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-block: 28px;
+}
+.od-works-with-label {
+  font: 500 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+.od-works-with ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.od-works-with a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-full);
+  font-size: 13px;
+  transition:
+    background-color 140ms,
+    border-color 140ms;
+}
+.od-works-with a span {
+  color: var(--od-text-secondary);
+}
+.od-works-with a:hover {
+  border-color: var(--od-border-strong);
+  background: var(--od-surface-subtle);
+}
+.od-works-with a:active {
+  background: var(--od-surface-muted);
+}
+.od-works-with strong {
+  font-weight: 500;
+}
+
+/* Under the hood, the page's one surface change: the subtle surface runs edge to edge. */
+.od-section.od-runtime {
+  padding-block: 112px;
+  background-color: var(--od-surface-subtle);
+  box-shadow: 0 0 0 100vmax var(--od-surface-subtle);
+  clip-path: inset(0 -100vmax);
+}
+.od-runtime-diagram {
+  margin-block: 0 48px;
+  padding: 28px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-lg);
+  background-color: var(--od-surface);
+}
+.od-prefix-graphic {
+  display: flex;
+  gap: 4px;
+  font: 12px var(--od-font-code);
+  margin-bottom: 28px;
+}
+.od-prefix-graphic > span {
+  padding: 16px;
+  border-radius: var(--od-radius-xs);
+}
+.od-prefix-cached {
+  flex: 3;
+  background: var(--od-surface-muted);
+  display: flex;
+  justify-content: space-between;
+  color: var(--od-text-secondary);
+}
+.od-prefix-cached small {
+  font: inherit;
+  color: var(--od-text-muted);
+}
+.od-prefix-new,
+.od-runtime-chunk {
+  background: var(--od-accent-soft);
+  color: var(--od-link);
+  border: 1px solid var(--od-accent-border);
+  white-space: nowrap;
+}
+.od-prefix-new {
+  flex: 1;
+}
+.od-runtime-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.od-runtime-path > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.od-runtime-path > .od-runtime-chunk {
+  padding: 4px 10px;
+  border-radius: var(--od-radius-xs);
+  font: 12px var(--od-font-code);
+}
+.od-runtime-connector {
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: var(--od-border-strong);
+  transform-origin: left center;
+}
+.od-runtime-connector::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-top: 1px solid var(--od-border-strong);
+  border-right: 1px solid var(--od-border-strong);
+  transform: rotate(45deg);
+}
+.od-runtime-path svg {
+  color: var(--od-accent);
+  flex-shrink: 0;
+}
+/*
+ * Plays once (play-once.tsx): the parsed prefix fills, the new chunk lands, then the three
+ * connectors draw in order. Without JavaScript, with reduced motion and in print none of this
+ * applies and the diagram shows its final state.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .od-runtime-diagram[data-motion="armed"] .od-prefix-cached {
+    clip-path: inset(0 100% 0 0);
+  }
+  .od-runtime-diagram[data-motion="armed"]
+    :is(.od-prefix-new, .od-runtime-chunk) {
+    opacity: 0;
+  }
+  .od-runtime-diagram[data-motion="armed"] .od-runtime-connector {
+    transform: scaleX(0);
+  }
+  .od-runtime-diagram[data-motion="play"] .od-prefix-cached {
+    animation: od-runtime-fill 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .od-runtime-diagram[data-motion="play"]
+    :is(.od-prefix-new, .od-runtime-chunk) {
+    animation: od-runtime-land 320ms ease-out 650ms both;
+  }
+  .od-runtime-diagram[data-motion="play"] .od-runtime-connector {
+    animation: od-runtime-draw 260ms ease-out 1000ms both;
+  }
+  .od-runtime-diagram[data-motion="play"] .od-runtime-connector:nth-of-type(2) {
+    animation-delay: 1300ms;
+  }
+  .od-runtime-diagram[data-motion="play"] .od-runtime-connector:nth-of-type(3) {
+    animation-delay: 1600ms;
+  }
+}
+@keyframes od-runtime-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes od-runtime-land {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes od-runtime-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* The three detail blocks as ruled cells. */
+.od-runtime-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--od-border);
+}
+.od-runtime-details > div {
+  padding: 28px 28px 0;
+  border-left: 1px solid var(--od-border);
+}
+.od-runtime-details > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.od-runtime-details h3 {
+  margin: 0 0 12px;
+  font: 500 19px var(--od-font-display);
+}
+.od-runtime-details p {
+  margin: 0 0 12px;
+  color: var(--od-text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.od-runtime-details strong {
+  color: var(--od-text);
+  font-weight: 500;
+}
+.od-virtual-graphic {
+  display: flex;
+  gap: 4px;
+  margin-block: 16px;
+}
+.od-virtual-graphic i {
+  width: 28px;
+  height: 16px;
+  border: 1px dashed var(--od-border-strong);
+  border-radius: 2px;
+}
+.od-virtual-graphic [data-visible] {
+  border: 1px solid var(--od-accent-border);
+  background: var(--od-accent-soft);
+}
+
+/* Example cards: glass edge, theme-aware captures, a border light that follows the mouse. */
+.od-example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.od-example-grid .od-example-card {
+  position: relative;
+  display: block;
+  border-radius: var(--od-radius-lg);
+  background-color: var(--od-surface);
+  transition: border-color 140ms;
+}
+.od-example-grid .od-example-card:hover {
+  border-color: var(--od-accent-border);
+}
+.od-example-grid .od-example-card:active {
+  border-color: var(--od-accent);
+}
+.od-example-card:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 3px;
+}
+.od-example-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--od-spot-x, 50%) var(--od-spot-y, 0),
+    var(--od-accent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 400ms;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .od-example-card:hover::after {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+}
+/*
+ * The capture is a pane at the card's inner padding, cropped at a shared height and faded into
+ * the card body, so the three panes match in width and height whatever the capture's shape.
+ */
+.od-example-capture {
+  aspect-ratio: 7 / 4;
+  padding: 20px 20px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+.od-example-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.od-example-card-body {
+  padding: 20px;
+}
+.od-example-card h3 {
+  margin: 0 0 8px;
+  font: 500 18px var(--od-font-display);
+}
+.od-example-card p {
+  margin: 0;
+  color: var(--od-text-secondary);
+  font-size: 14px;
+}
+.od-example-card .od-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  font: 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+/* .od-home in the selector outranks the shared `.od-home .od-text-link` whatever the file order. */
+.od-home .od-example-card .od-text-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* Light theme: cards lift off the canvas as white surfaces instead of a darker tint. */
+:root:not(.dark, [data-theme="dark"]) .od-example-grid .od-example-card {
+  background-image: none;
+  background-color: var(--od-surface);
+  box-shadow: var(--od-glass-highlight), var(--od-shadow-raised);
+}
+
+/* Two columns: the third card takes the whole second row, capture beside its text. */
+@media (max-width: 1023px) {
+  .od-example-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .od-example-grid .od-example-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  .od-runtime-diagram {
+    padding: 16px;
+  }
+  .od-runtime-path,
+  .od-runtime-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .od-runtime-path > .od-runtime-chunk {
+    justify-self: start;
+  }
+  .od-runtime-connector {
+    display: none;
+  }
+  .od-prefix-cached small {
+    display: none;
+  }
+  .od-runtime-details > div,
+  .od-runtime-details > div:first-child {
+    padding: 24px 0 0;
+    border-left: 0;
+  }
+  .od-runtime-details > div + div {
+    border-top: 1px solid var(--od-border);
+  }
+}
+@media (max-width: 639px) {
+  .od-section,
+  .od-section.od-runtime {
+    padding-block: 64px;
+  }
+  .od-example-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .od-example-grid .od-example-card:last-child:nth-child(odd) {
+    display: block;
+  }
+  /* Works-with links as full-width rows: name over detail, the arrow at the end. */
+  .od-works-with ul {
+    display: grid;
+    width: 100%;
+    gap: 8px;
+  }
+  .od-works-with a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 12px 14px;
+    border-radius: var(--od-radius-lg);
+  }
+  .od-works-with a strong {
+    grid-column: 1;
+    white-space: nowrap;
+  }
+  .od-works-with a span {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .od-works-with a span[aria-hidden] {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
+@media (forced-colors: active) {
+  .od-example-card::after {
+    display: none;
+  }
+}

@@ -4,17 +4,21 @@ export const releasePlanner = `<title size="xl">Plan a production release</title
 {@body const [replicas, setReplicas] = DIL.useState(3)}
 {@body const [canary, setCanary] = DIL.useState(true)}
 {@body const [checks, setChecks] = DIL.useState(false)}
-{@body const [released, setReleased] = DIL.useState(false)}
+{@body const [released, setReleased] =
+  DIL.useState(false)}
 {@body const monthly = replicas * 24}
 
 <box border radius="xl" padding={4} gap={4}>
   <row justify="between" align="center">
     <title>API gateway</title>
-    <badge color={released ? "success" : "secondary"}>{released ? "Deployed" : "Draft release"}</badge>
+    <badge color={released ? "success" : "secondary"}>
+      {released ? "Deployed" : "Draft release"}
+    </badge>
   </row>
   <text color="secondary">
-    Choose a region, reserve capacity, and inspect the rollout before deploying.
-    This example keeps its release state in the document.
+    Choose a region, reserve capacity, and inspect
+    the rollout before deploying. This example
+    keeps its release state in the document.
   </text>
   <label>Region</label>
   <segmented-control
@@ -56,7 +60,9 @@ export const releasePlanner = `<title size="xl">Plan a production release</title
   <box border radius="lg" padding={4} gap={2}>
     <caption>Available capacity</caption>
     <title size="2xl">{replicas * 400} req/s</title>
-    <caption>Illustrative capacity at normal load</caption>
+    <caption>
+      Illustrative capacity at normal load
+    </caption>
   </box>
 </grid>
 
@@ -92,14 +98,19 @@ export const releasePlanner = `<title size="xl">Plan a production release</title
   <checkbox checked={checks} onChange={setChecks}>
     I have reviewed the rollout and rollback plan
   </checkbox>
-  <button disabled={!checks} onClick={() => setReleased(true)}>
+  <button
+    disabled={!checks}
+    onClick={() => setReleased(true)}
+  >
     {released ? "Release deployed" : "Deploy release"}
   </button>
   {#if released}
   <text color="success">
-    Release queued in {region.toUpperCase()} with {replicas} replicas.
+    Release queued in {region.toUpperCase()} with
+    {replicas} replicas.
     {canary
-      ? " Canary stages will preserve the previous release."
+      ? " Canary stages will preserve the" +
+        " previous release."
       : " All traffic moves at once."}
   </text>
   {/if}

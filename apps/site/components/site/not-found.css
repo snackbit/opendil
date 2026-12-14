@@ -1,0 +1,81 @@
+/* The 404 page (app/not-found.tsx): a short static block in the shared shell, on the site tokens. */
+.od-not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 96px 128px;
+  color: var(--od-text);
+}
+.od-not-found-code {
+  margin: 0;
+  color: var(--od-link);
+  font: 500 14px var(--od-font-code);
+  letter-spacing: 0.08em;
+}
+.od-not-found h1 {
+  margin: 0;
+  font: 600 clamp(34px, 6vw, 56px) / 1.1 var(--od-font-display);
+  letter-spacing: -0.03em;
+}
+.od-not-found p:not(.od-not-found-code) {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--od-text-secondary);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.od-not-found nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+/* Ghost buttons with the glass edge; Home is the neutral high-contrast fill (no violet CTA fills). */
+.od-not-found nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--od-glass-border);
+  border-radius: var(--od-radius-md);
+  background-color: var(--od-surface);
+  background-image: linear-gradient(
+    var(--od-glass-edge-fill),
+    var(--od-glass-edge-fill)
+  );
+  box-shadow: var(--od-glass-highlight);
+  color: var(--od-text);
+  font: 500 15px var(--od-font-body);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.od-not-found nav a:hover {
+  background-color: var(--od-surface-muted);
+}
+.od-not-found nav a.od-not-found-primary {
+  border-color: var(--od-text);
+  background: var(--od-text);
+  color: var(--od-canvas);
+}
+.od-not-found nav a.od-not-found-primary:hover {
+  background: var(--od-text-secondary);
+  border-color: var(--od-text-secondary);
+}
+.od-not-found nav a:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-not-found nav a {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .od-not-found nav a {
+    border-color: LinkText;
+  }
+}

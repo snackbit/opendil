@@ -1,0 +1,26 @@
+/*
+ * The double-edge frame around a showcased workbench: the landing demo, the playground workbench
+ * and docs live examples. An opaque bezel with a 1px edge holds the 12px-radius workbench, whose
+ * own border is the second line. Elevation follows the theme through --od-shadow-showcase: an
+ * inset top highlight in dark, a two-layer soft shadow in light.
+ */
+.od-frame {
+  --od-frame-bezel: 8px;
+  padding: var(--od-frame-bezel);
+  border: 1px solid var(--od-border);
+  border-radius: 20px;
+  background: var(--od-surface);
+  box-shadow: var(--od-shadow-showcase);
+}
+@media (max-width: 767px) {
+  .od-frame {
+    --od-frame-bezel: 4px;
+    border-radius: 16px;
+  }
+}
+/* Forced colours drop the shadows; keep the edge in a system colour. */
+@media (forced-colors: active) {
+  .od-frame {
+    border: 1px solid CanvasText;
+  }
+}

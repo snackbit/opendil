@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { ExampleCards, OpenSourceLine } from "@/components/home/example-cards";
+// Shared landing rules load before the hero and section stylesheets their components import.
+import "@/components/home/home.css";
 import { Hero } from "@/components/home/hero";
 import { heroExamples } from "@/components/home/hero-examples";
 import { HeroPreview } from "@/components/home/hero-preview";
-import { Highlights, RuntimeOverview } from "@/components/home/highlights";
+import { Closing } from "@/components/home/sections/closing";
+import { ExampleCards } from "@/components/home/sections/example-cards";
+import { Pillars } from "@/components/home/sections/pillars";
+import { RuntimeOverview } from "@/components/home/sections/runtime-overview";
+import { WorksWith } from "@/components/home/sections/works-with";
 import charts from "@/components/home/assets/charts.png";
 import { PageTransition } from "@/components/site/motion/page-transition";
-import "@/components/home/home.css";
 
 const title = "OpenDIL — Generative interfaces for your agents";
 const description =
@@ -48,19 +52,25 @@ export default function HomePage() {
   return (
     <PageTransition>
       <main className="od-home">
-        <Hero />
-        <section className="od-container" aria-label="Source to interface">
-          <div className="od-preview-frame">
-            <HeroPreview
-              examples={examples}
-              fallback={examples["team-budget"]?.source ?? ""}
-            />
-          </div>
-        </section>
-        <Highlights />
+        {/* The stage spans the viewport; the field slot sits behind the hero and the demo. */}
+        <div className="od-hero-stage">
+          <div
+            className="od-hero-field"
+            aria-hidden="true"
+            data-field-state="poster"
+          />
+          <Hero />
+          <section className="od-container" aria-label="Source to interface">
+            <div className="od-preview-frame">
+              <HeroPreview examples={examples} initial="team-budget" />
+            </div>
+          </section>
+        </div>
+        <WorksWith />
+        <Pillars />
         <RuntimeOverview />
         <ExampleCards />
-        <OpenSourceLine />
+        <Closing />
       </main>
     </PageTransition>
   );

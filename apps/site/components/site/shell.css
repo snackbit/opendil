@@ -2,7 +2,17 @@
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
-  scroll-padding-top: calc(var(--od-header-height) + 32px);
+}
+/*
+ * Anchor targets clear the sticky header. This is a scroll margin on targets, not a scroll
+ * padding on the root, which would also scroll the page whenever focus enters the header. It
+ * sits in the base layer so the docs headings keep Fumadocs' own scroll margin.
+ */
+@layer base {
+  :target,
+  #od-content [id] {
+    scroll-margin-top: calc(var(--od-header-height) + 32px);
+  }
 }
 /* The root owns the scrollbar gutter; Radix must not reserve a second one on the body. */
 html body[data-scroll-locked] {
@@ -19,9 +29,16 @@ body {
   width: min(calc(100% - 2 * var(--od-page-gutter)), var(--od-page-max));
   margin-inline: auto;
 }
-:is(.od-header, .od-footer) :is(a, button):focus-visible {
+.od-header :is(a, button):focus-visible {
   outline: 2px solid var(--od-focus);
   outline-offset: 3px;
+}
+/* Docs navigation and article links use the same ring, closer in so it stays inside the columns. */
+:is(#nd-sidebar, #nd-sidebar-mobile, #nd-toc, [data-toc-popover], #nd-page)
+  :is(a, button, [role="tab"]):focus-visible,
+.od-skip:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
 }
 .od-skip {
   position: fixed;
@@ -66,8 +83,7 @@ body {
   color: var(--od-text);
   font: 500 14px var(--od-font-body);
 }
-.od-header a,
-.od-footer a {
+.od-header a {
   color: inherit;
   text-decoration: none;
 }
@@ -99,6 +115,14 @@ body {
 .od-primary-nav a:hover,
 .od-primary-nav a[aria-current="page"] {
   color: var(--od-text);
+}
+.od-primary-nav a:active {
+  color: var(--od-text-secondary);
+}
+/* The links fill the header's height, so the ring is drawn inside them to stay on screen. */
+.od-primary-nav a:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--od-radius-sm);
 }
 .od-primary-nav a[aria-current="page"]::after {
   content: "";
@@ -133,6 +157,9 @@ body {
 .od-search:hover {
   border-color: var(--od-text-muted);
 }
+.od-search:active {
+  background: var(--od-surface-subtle);
+}
 .od-search kbd {
   display: inline-flex;
   gap: 3px;
@@ -157,8 +184,13 @@ body {
   transition: background-color 140ms ease-out;
 }
 .od-icon-button:hover,
-.od-icon-button[data-state="open"] {
+.od-icon-button[data-state="open"],
+.od-github:hover {
   background: var(--od-surface-muted);
+}
+.od-icon-button:active,
+.od-github:active {
+  background: var(--od-surface-subtle);
 }
 /* The theme toggle shows the theme it switches to; the html class decides before hydration. */
 :root.dark .od-theme-icon-light,
@@ -174,6 +206,9 @@ body {
   gap: 8px;
   align-items: center;
   min-height: 40px;
+  padding-inline: 8px;
+  border-radius: var(--od-radius-md);
+  transition: background-color 140ms ease-out;
 }
 .od-star-count {
   color: var(--od-text-secondary);
@@ -183,39 +218,19 @@ body {
 
 /* Floating menus (.od-menu) live in components/playback/playback.css. */
 
-/* Footer. */
-.od-footer {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding-block: 32px;
-  color: var(--od-text-secondary);
-  font-size: 12px;
-  flex-wrap: wrap;
+/* The docs header (search, theme, GitHub, menu) needs about 690px at the regular spacing. */
+@media (max-width: 719px) {
+  .od-header,
+  .od-primary-nav {
+    gap: 20px;
+  }
+  .od-header-actions {
+    gap: 8px;
+  }
+  .od-star-count {
+    display: none;
+  }
 }
-.od-footer .od-brand {
-  font-size: 18px;
-  color: var(--od-text);
-}
-.od-footer nav {
-  margin-left: auto;
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.od-footer a:hover {
-  color: var(--od-text);
-}
-.od-footer-credit {
-  flex-basis: 100%;
-  margin: 0;
-}
-.od-footer .od-footer-credit a {
-  color: var(--od-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 @media (max-width: 639px) {
   .od-header {
     gap: 12px;
@@ -232,14 +247,6 @@ body {
   }
   .od-header-actions {
     gap: 4px;
-  }
-  .od-footer {
-    gap: 16px;
-  }
-  .od-footer nav {
-    width: 100%;
-    margin: 0;
-    gap: 16px;
   }
 }
 /* Phones: the docs header holds the brand, the other section, and three icon buttons. */

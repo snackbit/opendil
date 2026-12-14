@@ -21,11 +21,11 @@ const sections = [
 
 /**
  * Primary navigation; the current section is marked for assistive technology and with a rule.
- * These links are the only ones that carry the route transition type, so moving between
- * sections fades the page while the header stays put. Every other link navigates without a
- * fade on purpose: the brand mark, calls to action and example cards, the docs sidebar and
- * in-article links (reading should not wait on an animation), the playground's example
- * picker, and browser back/forward.
+ * Links that change section from the shell carry the route transition type (these, and the
+ * 404 page's ways back), so moving between sections fades the page while the header stays put.
+ * Every other link navigates without a fade on purpose: calls to action and example cards,
+ * the docs sidebar and in-article links (reading should not wait on an animation), the
+ * playground's example picker, and browser back/forward.
  */
 export function PrimaryNav() {
   const path = usePathname();

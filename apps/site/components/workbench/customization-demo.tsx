@@ -10,6 +10,7 @@ import { customizationSource } from "@/lib/examples/customization";
 import { ShellScope } from "./shell-scope";
 import { primaryForeground } from "./appearance";
 import { DEMO_RENDER_MODE } from "@/components/playback/defaults";
+import { useSiteTheme } from "@/components/site/site-theme";
 import { components as registeredComponents } from "@/lib/examples/custom-components";
 function Broken(): never {
   throw new Error("Custom component failed");
@@ -42,13 +43,17 @@ export function CustomizationDemo({
   buttonClass?: string;
   onAppearance?: ((value: "light" | "dark") => void) | undefined;
 }) {
-  const [dark, setDark] = useState(false);
+  // Without a controlling parent, the demo follows the site theme until the toggle picks one.
+  const site = useSiteTheme();
+  const [chosen, setChosen] = useState<"light" | "dark">();
   const [broken, setBroken] = useState(false);
+  const applied = appearance ?? chosen ?? site;
   const theme = useCallback(() => {
-    if (onAppearance) onAppearance(appearance === "dark" ? "light" : "dark");
-    else setDark((value) => !value);
-  }, [onAppearance, appearance]);
-  const appliedDark = appearance ? appearance === "dark" : dark;
+    const next = applied === "dark" ? "light" : "dark";
+    if (onAppearance) onAppearance(next);
+    else setChosen(next);
+  }, [onAppearance, applied]);
+  const appliedDark = applied === "dark";
   const appliedPrimary = primary ?? (appliedDark ? "#a7f3d0" : "#156f55");
   const fail = useCallback(() => setBroken((value) => !value), []);
   return (
@@ -79,17 +84,22 @@ export function CustomizationDemo({
           "--radius": radius + "px",
         }}
       />
-      <DilRenderer
-        mode={mode}
-        showStatus={false}
-        text={neighbor}
-        progressiveReveal={progressiveReveal}
-        componentConfig={{ button: { variant: "outline" } }}
-        classNames={{ button: "consumer-stock-button" }}
-      />
+      {/* The neighbours stay independent of the custom theme and follow the site, on its canvas. */}
+      <div className="od-site-neighbor">
+        <DilRenderer
+          mode={mode}
+          showStatus={false}
+          appearance={site}
+          text={neighbor}
+          progressiveReveal={progressiveReveal}
+          componentConfig={{ button: { variant: "outline" } }}
+          classNames={{ button: "consumer-stock-button" }}
+        />
+      </div>
       {/* Page styles reach host mode; a ShadowRoot gets them as shadowStyles. */}
       <style>{HOST_PRIMITIVE_STYLES}</style>
       <div
+        className="od-site-neighbor"
         data-demo="host-primitives"
         style={{ "--demo-ds-accent": "rgb(21, 111, 85)" } as CSSProperties}
       >
@@ -97,6 +107,7 @@ export function CustomizationDemo({
           <DilRenderer
             mode="shadow"
             showStatus={false}
+            appearance={site}
             text={hostPrimitivesSource}
             uiPrimitives={hostPrimitives}
             shadowStyles={HOST_PRIMITIVE_STYLES}
@@ -105,6 +116,7 @@ export function CustomizationDemo({
           <DilRenderer
             mode="host"
             showStatus={false}
+            appearance={site}
             text={hostPrimitivesSource}
             uiPrimitives={hostPrimitives}
           />

@@ -1,10 +1,14 @@
 export const serviceConsole = `<title size="xl">Production service console</title>
 
-{@body const [view, setView] = DIL.useState("overview")}
-{@body const [environment, setEnvironment] = DIL.useState("production")}
+{@body const [view, setView] =
+  DIL.useState("overview")}
+{@body const [environment, setEnvironment] =
+  DIL.useState("production")}
 {@body const [traffic, setTraffic] = DIL.useState(65)}
-{@body const [selected, setSelected] = DIL.useState("gateway")}
-{@body const [acknowledged, setAcknowledged] = DIL.useState(false)}
+{@body const [selected, setSelected] =
+  DIL.useState("gateway")}
+{@body const [acknowledged, setAcknowledged] =
+  DIL.useState(false)}
 {@body const [note, setNote] = DIL.useState("")}
 {@body const services = [
   {
@@ -42,7 +46,9 @@ export const serviceConsole = `<title size="xl">Production service console</titl
 ]}
 
 <row justify="between" align="center">
-  <badge color="success">Connected to local example data</badge>
+  <badge color="success">
+    Connected to local example data
+  </badge>
   <segmented-control
     value={environment}
     onChange={setEnvironment}
@@ -66,13 +72,20 @@ export const serviceConsole = `<title size="xl">Production service console</titl
 <grid columns={2} gap={3}>
   <box border padding={4} radius="lg" gap={2}>
     <caption>Requests per second</caption>
-    <title size="2xl">{traffic * (environment === "production" ? 120 : 12)}</title>
-    <text color="success">Within reserved capacity</text>
+    <title size="2xl">
+      {traffic *
+        (environment === "production" ? 120 : 12)}
+    </title>
+    <text color="success">
+      Within reserved capacity
+    </text>
   </box>
   <box border padding={4} radius="lg" gap={2}>
     <caption>Available capacity</caption>
     <title size="2xl">{100 - traffic}%</title>
-    <text color="secondary">Target headroom: at least 20%</text>
+    <text color="secondary">
+      Target headroom: at least 20%
+    </text>
   </box>
 </grid>
 <box border padding={4} radius="xl" gap={3}>
@@ -91,31 +104,44 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     chartType: "line",
     xKey: "time",
     series: [
-      { dataKey: "requests", label: "Requests / second" },
-      { dataKey: "capacity", label: "Reserved capacity" },
+      {
+        dataKey: "requests",
+        label: "Requests / second"
+      },
+      {
+        dataKey: "capacity",
+        label: "Reserved capacity"
+      },
     ],
-    data: [40, 46, 43, 59, 52, 61, 65].map((value, index) => ({
-      time: [
-        "09:00",
-        "09:10",
-        "09:20",
-        "09:30",
-        "09:40",
-        "09:50",
-        "10:00",
-      ][index],
-      requests: Math.round(
-        value * traffic * (environment === "production" ? 2 : 0.2),
-      ),
-      capacity: environment === "production" ? 12000 : 1200,
-    })),
+    data: [40, 46, 43, 59, 52, 61, 65].map(
+      (value, index) => ({
+        time: [
+          "09:00",
+          "09:10",
+          "09:20",
+          "09:30",
+          "09:40",
+          "09:50",
+          "10:00",
+        ][index],
+        requests: Math.round(
+          value *
+            traffic *
+            (environment === "production" ? 2 : 0.2),
+        ),
+        capacity:
+          environment === "production" ? 12000 : 1200,
+      })
+    ),
   }} />
 </box>
 <title>Service health</title>
 <text color="secondary">
-  Latency is the median over the last ten minutes. Availability covers the
-  current month. Select Topology to inspect service ownership, or open Incident
-  to prepare a handoff without leaving this document.
+  Latency is the median over the last ten minutes.
+  Availability covers the current month. Select
+  Topology to inspect service ownership, or open
+  Incident to prepare a handoff without leaving this
+  document.
 </text>
 <table>
   <table-row>
@@ -130,7 +156,13 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     <table-cell>{service.latency} ms</table-cell>
     <table-cell>{service.uptime}</table-cell>
     <table-cell>
-      <badge color={service.status === "Healthy" ? "success" : "warning"}>{service.status}</badge>
+      <badge
+        color={service.status === "Healthy"
+          ? "success"
+          : "warning"}
+      >
+        {service.status}
+      </badge>
     </table-cell>
   </table-row>
   {/each}
@@ -178,15 +210,22 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     ],
   }}
 />
-{#each services.filter((service) => service.id === selected) as service}
+{#each services.filter(
+  (service) => service.id === selected
+) as service}
 <box border padding={4} radius="lg" gap={3}>
   <row justify="between">
     <title>{service.name}</title>
     <badge>{service.owner}</badge>
   </row>
   <text>Median latency: {service.latency} ms</text>
-  <text>Availability this month: {service.uptime}</text>
-  <button variant="outline" onClick={() => GenUI.copy(service.id)}>
+  <text>
+    Availability this month: {service.uptime}
+  </text>
+  <button
+    variant="outline"
+    onClick={() => GenUI.copy(service.id)}
+  >
     Copy service identifier
   </button>
 </box>
@@ -198,8 +237,9 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     <badge color="warning">SEV 3</badge>
   </row>
   <text>
-    Payment requests are completing successfully but the 95th percentile latency
-    is above the 150 ms target. No data loss has been reported.
+    Payment requests are completing successfully but
+    the 95th percentile latency is above the 150 ms
+    target. No data loss has been reported.
   </text>
   <row justify="between">
     <text>Owner</text>
@@ -218,32 +258,50 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     </table-row>
     <table-row>
       <table-cell>09:42</table-cell>
-      <table-cell>Latency alert crossed the 150 ms threshold.</table-cell>
+      <table-cell>
+        Latency alert crossed the 150 ms threshold.
+      </table-cell>
     </table-row>
     <table-row>
       <table-cell>09:46</table-cell>
       <table-cell>
-        On-call confirmed successful transactions and stable throughput.
+        On-call confirmed successful transactions and
+        stable throughput.
       </table-cell>
     </table-row>
     <table-row>
       <table-cell>09:51</table-cell>
       <table-cell>
-        Database connections were identified as the first investigation target.
+        Database connections were identified as the
+        first investigation target.
       </table-cell>
     </table-row>
   </table>
   <text color="secondary">
-    Escalate to the database owner if connection saturation persists. Pause the
-    rollout if the error rate rises above 1% for five minutes. Keep customer
-    support informed before changing the public status page.
+    Escalate to the database owner if connection
+    saturation persists. Pause the rollout if the error
+    rate rises above 1% for five minutes. Keep customer
+    support informed before changing the public status
+    page.
   </text>
   <divider />
   <title size="lg">Response checklist</title>
-  <text>Compare database connection usage with the previous release.</text>
-  <text>Confirm that retry volume remains below the alert threshold.</text>
-  <text>Prepare the previous image before changing the traffic split.</text>
-  <checkbox checked={acknowledged} onChange={setAcknowledged}>
+  <text>
+    Compare database connection usage with the
+    previous release.
+  </text>
+  <text>
+    Confirm that retry volume remains below the
+    alert threshold.
+  </text>
+  <text>
+    Prepare the previous image before changing the
+    traffic split.
+  </text>
+  <checkbox
+    checked={acknowledged}
+    onChange={setAcknowledged}
+  >
     Acknowledge and take ownership
   </checkbox>
   <label>Handoff note</label>
@@ -254,26 +312,32 @@ export const serviceConsole = `<title size="xl">Production service console</titl
     placeholder="What should the next engineer know?"
   />
   {#if acknowledged}
-  <badge color="success">Acknowledged by the current operator</badge>
+  <badge color="success">
+    Acknowledged by the current operator
+  </badge>
   {/if}
-  <button disabled={!acknowledged || !note.trim()} onClick={() =>
-    GenUI.copy(
-      JSON.stringify(
-        {
-          service: "payments",
-          environment,
-          note,
-          acknowledged,
-        },
-        null,
-        2,
-      ),
-    )}>
+  <button
+    disabled={!acknowledged || !note.trim()}
+    onClick={() =>
+      GenUI.copy(
+        JSON.stringify(
+          {
+            service: "payments",
+            environment,
+            note,
+            acknowledged,
+          },
+          null,
+          2,
+        ),
+      )}
+  >
     Copy incident handoff
   </button>
 </box>
 {/if}
 
 <caption>
-  All values are illustrative. Changing the controls makes no network requests.
+  All values are illustrative. Changing the controls
+  makes no network requests.
 </caption>`;

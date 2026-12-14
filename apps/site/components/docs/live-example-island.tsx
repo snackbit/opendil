@@ -35,11 +35,13 @@ export function LiveExampleIsland({
       <div className="od-example-toolbar">
         <span>Live example</span>
       </div>
-      {visible ? (
-        <LiveExampleWorkbench id={id} original={source} mode={mode} />
-      ) : (
-        <div className="od-live-placeholder">{title}</div>
-      )}
+      <div className="od-frame">
+        {visible ? (
+          <LiveExampleWorkbench id={id} original={source} mode={mode} />
+        ) : (
+          <div className="od-live-placeholder">{title}</div>
+        )}
+      </div>
     </div>
   );
 }

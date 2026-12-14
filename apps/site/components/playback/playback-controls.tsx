@@ -1,4 +1,5 @@
 import "./playback.css";
+import type { ReactNode } from "react";
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@snackbit/opendil/lib";
 import { HeroRate } from "./hero-rate";
@@ -15,8 +16,17 @@ export interface PlaybackControlsProps {
   onReset: () => void;
   disabled?: boolean;
   canPause?: boolean;
+  /**
+   * Icons that replace the defaults. The landing demo shows its buttons icon-only on phones,
+   * where Replay and Reset need different icons.
+   */
+  icons?: { finish?: ReactNode; reset?: ReactNode } | undefined;
 }
 
+/**
+ * Rate slider and playback buttons. Each label sits in .od-playback-label, so a layout can hide
+ * it visually while it stays the button's accessible name.
+ */
 export function PlaybackControls({
   rate,
   onRate,
@@ -29,7 +39,9 @@ export function PlaybackControls({
   onReset,
   disabled = false,
   canPause = true,
+  icons,
 }: PlaybackControlsProps) {
+  const resettable = complete && !preparing;
   return (
     <>
       <HeroRate value={rate} onChange={onRate} />
@@ -40,7 +52,9 @@ export function PlaybackControls({
         disabled={disabled || complete || preparing || !canPause}
       >
         {running ? <Pause size={14} /> : <Play size={14} />}
-        {running ? "Pause" : "Resume"}
+        <span className="od-playback-label">
+          {running ? "Pause" : "Resume"}
+        </span>
       </Button>
       <Button
         size="xs"
@@ -49,16 +63,20 @@ export function PlaybackControls({
         disabled={disabled || preparing}
       >
         <RotateCcw size={14} />
-        Replay
+        <span className="od-playback-label">Replay</span>
       </Button>
       <Button
         size="xs"
         variant="ghost"
-        onClick={complete && !preparing ? onReset : onFinish}
+        onClick={resettable ? onReset : onFinish}
         disabled={disabled && !complete}
       >
-        {complete && !preparing ? <RotateCcw size={14} /> : <Check size={14} />}
-        {complete && !preparing ? "Reset" : "Finish"}
+        {resettable
+          ? (icons?.reset ?? <RotateCcw size={14} />)
+          : (icons?.finish ?? <Check size={14} />)}
+        <span className="od-playback-label">
+          {resettable ? "Reset" : "Finish"}
+        </span>
       </Button>
     </>
   );

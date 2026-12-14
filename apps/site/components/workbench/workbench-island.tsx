@@ -14,8 +14,10 @@ const Workbench = dynamic(
     ssr: false,
     loading: () => (
       <div className="od-demo-workspace">
-        <div className="od-workbench-loading" role="status">
-          Loading the interactive workbench…
+        <div className="od-frame">
+          <div className="od-workbench-loading" role="status">
+            Loading the interactive workbench…
+          </div>
         </div>
       </div>
     ),

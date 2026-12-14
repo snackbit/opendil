@@ -1,0 +1,485 @@
+/*
+ * The landing hero: a stage holding the decorative field slot, the text band (headline, calls to
+ * action, install pill) and the framed live demo. The frame, the workbench adaptations and the
+ * poster are in hero-frame.css.
+ *
+ * From 768px wide the stage fills the first viewport under the header: the band takes its content
+ * height and the frame takes the rest, so the panes grow and shrink with the viewport without a
+ * hand-measured band height. The live demo and its poster fill the same frame box.
+ */
+.od-hero-stage {
+  /* Space above and below the text band, tighter on short screens. */
+  --od-hero-band-top: clamp(32px, 10svh - 40px, 72px);
+  --od-hero-band-bottom: clamp(32px, 6svh - 8px, 56px);
+  /* Space kept free under the frame. */
+  --od-hero-under: 32px;
+  /* Bounds of the demo's panes from 768px wide; between them the panes fill the viewport. */
+  --od-hero-pane-min: 300px;
+  --od-hero-pane-max: 600px;
+  /* Frame around the panes: two edges and bezels (2 × 9px), workbench border (2px), toolbar (44px). */
+  --od-hero-chrome: 64px;
+  /* Phones: the source pane is a short tail of the stream above an output that grows. */
+  --od-hero-source-tail: 120px;
+  --od-hero-output-min: 420px;
+  /* A stacking context, so the field can sit behind the hero without leaving the stage. */
+  position: relative;
+  z-index: 0;
+}
+.od-hero-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/*
+ * Text band: headline and pill on the left; copy, actions and install pill on the right. The
+ * headline's top meets the copy's, and the pill sits under the headline.
+ */
+.od-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+  grid-template-areas:
+    "head copy"
+    "head actions"
+    "head install";
+  padding-block: var(--od-hero-band-top) var(--od-hero-band-bottom);
+}
+.od-hero-head {
+  grid-area: head;
+  align-self: start;
+}
+.od-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 22px 0 0;
+  padding: 0 12px 0 10px;
+  border-radius: var(--od-radius-full);
+  color: var(--od-text-secondary);
+  font: 500 12px var(--od-font-code);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.od-hero-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--od-accent);
+  box-shadow: 0 0 8px var(--od-accent);
+}
+.od-hero h1 {
+  margin: 0;
+  font: 600 clamp(44px, 5vw, 64px) / 1.04 var(--od-font-display);
+  letter-spacing: -0.035em;
+}
+.od-hero h1 span {
+  color: var(--od-text-secondary);
+}
+.od-hero-copy {
+  grid-area: copy;
+  align-self: start;
+  max-width: 34em;
+  margin: 0;
+  padding-left: 48px;
+  color: var(--od-text-secondary);
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.od-hero-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-left: 48px;
+}
+
+/* Calls to action: a neutral high-contrast fill and a ghost button on the glass edge. */
+.od-hero {
+  --od-hero-cta-fill: var(--od-text);
+  --od-hero-cta-hover: color-mix(in srgb, var(--od-text) 86%, #ffffff);
+  --od-hero-cta-pressed: color-mix(in srgb, var(--od-text) 80%, #000000);
+  --od-hero-cta-text: #ffffff;
+}
+:root.dark .od-hero,
+:root[data-theme="dark"] .od-hero {
+  --od-hero-cta-hover: #ffffff;
+  --od-hero-cta-pressed: color-mix(in srgb, var(--od-text) 86%, #000000);
+  --od-hero-cta-text: var(--od-canvas);
+}
+.od-hero .od-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--od-text);
+  font: 500 14px var(--od-font-body);
+  white-space: nowrap;
+  transition:
+    background-color 140ms,
+    border-color 140ms,
+    color 140ms,
+    transform 140ms;
+}
+.od-hero .od-hero-cta svg {
+  opacity: 0.8;
+}
+.od-hero .od-hero-cta[data-variant="primary"] {
+  /* No border, so the inset highlight sits on the outer edge; the padding makes up for it. */
+  padding: 0 19px;
+  border: 0;
+  background: var(--od-hero-cta-fill);
+  color: var(--od-hero-cta-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.od-hero .od-hero-cta[data-variant="primary"]:hover {
+  background: var(--od-hero-cta-hover);
+}
+.od-hero .od-hero-cta[data-variant="primary"]:active {
+  background: var(--od-hero-cta-pressed);
+}
+.od-hero .od-hero-cta.od-glass-edge {
+  border-color: var(--od-glass-border);
+  background-color: transparent;
+}
+.od-hero .od-hero-cta.od-glass-edge:hover {
+  border-color: var(--od-border-strong);
+  background-color: var(--od-surface-subtle);
+}
+.od-hero .od-hero-cta.od-glass-edge:active {
+  background-color: var(--od-surface-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .od-hero .od-hero-cta:active {
+    transform: translateY(1px);
+  }
+}
+
+/* Install pill: blurred glass with the first command, a disclosure for both, and copying. */
+.od-install-pill {
+  grid-area: install;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 44px;
+  margin: 16px 0 0 48px;
+  padding: 0 4px 0 14px;
+  border-radius: 12px;
+  color: var(--od-text);
+  font: 12px var(--od-font-code);
+  /* The centred band below 1024px must not centre the command inside the pill. */
+  text-align: left;
+}
+.od-install-prompt {
+  margin-right: 6px;
+  color: var(--od-text-muted);
+  user-select: none;
+}
+.od-install-command {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  /* Where the command does not fit, the ellipsis shows it is cut; the disclosure has it whole. */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.od-install-more > summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  margin-left: 9px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+  color: var(--od-text-secondary);
+  font: 500 12px var(--od-font-body);
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    color 140ms,
+    background-color 140ms;
+}
+.od-install-more > summary::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -5px;
+  width: 1px;
+  background: var(--od-glass-border);
+}
+.od-install-more > summary::-webkit-details-marker {
+  display: none;
+}
+.od-install-more > summary:hover,
+.od-install-more[open] > summary {
+  color: var(--od-text);
+  background: var(--od-surface-muted);
+}
+.od-install-more > summary:focus-visible,
+.od-install-pill .od-copy:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
+}
+.od-install-more > summary svg {
+  transition: transform 140ms;
+}
+.od-install-more[open] > summary svg {
+  transform: rotate(180deg);
+}
+/* An overlay, so opening it never moves the frame. Opaque: it can open over the panes. */
+.od-install-pill .od-install-more-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 2 * var(--od-page-gutter)));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: var(--od-surface);
+  box-shadow: var(--od-glass-highlight), var(--od-shadow-overlay);
+  font: 12px/1.7 var(--od-font-code);
+  text-align: left;
+}
+.od-install-more-panel ol {
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.od-install-more-panel li {
+  white-space: nowrap;
+}
+.od-install-more-panel li::before {
+  content: "$ ";
+  color: var(--od-text-muted);
+}
+.od-install-more-panel code {
+  font: inherit;
+}
+.od-install-more-panel p {
+  margin: 8px 0 0;
+  color: var(--od-text-secondary);
+  font: 12px/1.5 var(--od-font-body);
+}
+.od-install-pill .od-copy {
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--od-text-secondary);
+}
+.od-install-pill .od-copy > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Code samples with a copy button, also used by the closing card (sections/closing.tsx). */
+.od-code-sample {
+  border: 1px solid var(--od-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--od-surface);
+  font-size: 13px;
+}
+.od-code-sample-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 12px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--od-border);
+  background: var(--od-surface-subtle);
+  font: 12px var(--od-font-code);
+}
+.od-code-sample pre {
+  margin: 0;
+  padding: 16px;
+  background: var(--od-surface) !important;
+  overflow-x: auto;
+  font: 13px/1.6 var(--od-font-code);
+  white-space: pre;
+}
+.od-copy {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: 12px var(--od-font-body);
+  cursor: pointer;
+  transition:
+    color 140ms,
+    background-color 140ms;
+}
+.od-copy:hover {
+  background: var(--od-surface-muted);
+}
+.od-copy:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
+}
+
+/* From 768px the stage fills the first viewport and the frame takes what the band leaves. */
+@media (min-width: 768px) {
+  .od-hero-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: calc(100svh - var(--od-header-height));
+  }
+  /* Size containment keeps the panes' content out of the row height; the bounds set it. */
+  .od-hero-stage > :has(> .od-preview-frame) {
+    contain: size;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(
+      var(--od-hero-pane-min) + var(--od-hero-chrome) + var(--od-hero-under)
+    );
+    max-height: calc(
+      var(--od-hero-pane-max) + var(--od-hero-chrome) + var(--od-hero-under)
+    );
+    padding-bottom: var(--od-hero-under);
+  }
+}
+/* Below 1024px the band is a centred stack. */
+@media (max-width: 1023px) {
+  .od-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "copy" "actions" "install";
+    justify-items: center;
+    text-align: center;
+  }
+  .od-hero-copy {
+    max-width: 36em;
+    padding: 20px 0 0;
+    /* Centred lines read best at even lengths. */
+    text-wrap: balance;
+  }
+  .od-hero-actions {
+    justify-content: center;
+    padding-left: 0;
+  }
+  .od-install-pill {
+    width: min(100%, 540px);
+    margin-left: 0;
+  }
+}
+/* Between 1024 and 1279px the right column is narrow: a smaller indent and an icon-only
+   disclosure leave the install command room to show in full. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .od-hero-copy,
+  .od-hero-actions {
+    padding-left: 16px;
+  }
+  .od-install-pill {
+    margin-left: 16px;
+  }
+}
+/* Short screens: no pill, tighter spacing, so the frame still fits at 1280×720. */
+@media (min-width: 768px) and (max-height: 760px) {
+  .od-hero-stage {
+    --od-hero-band-top: 32px;
+    --od-hero-band-bottom: 32px;
+  }
+  .od-hero-pill {
+    display: none;
+  }
+  .od-hero-actions {
+    margin-top: 16px;
+  }
+  .od-install-pill {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .od-hero-stage {
+    --od-hero-band-top: 24px;
+    --od-hero-band-bottom: 24px;
+  }
+  /* Room for the install pill, which moves 16px under the frame. */
+  .od-hero-stage > :has(> .od-preview-frame) {
+    padding-bottom: calc(16px + 44px + 32px);
+  }
+  .od-hero {
+    justify-items: stretch;
+    text-align: left;
+  }
+  .od-hero-pill {
+    display: none;
+  }
+  .od-hero h1 {
+    font-size: min(34px, (100vw - 2 * var(--od-page-gutter)) / 9.9);
+    line-height: 1.08;
+  }
+  .od-hero-copy {
+    max-width: none;
+    padding-top: 12px;
+    text-wrap: pretty;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .od-hero-actions {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .od-hero .od-hero-cta {
+    gap: 8px;
+    padding: 0 14px;
+  }
+  .od-install-pill {
+    position: absolute;
+    right: var(--od-page-gutter);
+    bottom: 32px;
+    left: var(--od-page-gutter);
+    width: auto;
+    margin: 0;
+  }
+  .od-install-more > summary {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) {
+  .od-install-more-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 359px) {
+  .od-hero-copy {
+    font-size: 14px;
+  }
+  .od-hero .od-hero-cta svg {
+    display: none;
+  }
+}

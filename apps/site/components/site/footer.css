@@ -1,0 +1,84 @@
+/*
+ * The site footer as a ruled two-column colophon: brand and one line on the left, links on the
+ * right, the credit on its own ruled line below. `.od-footer.od-colophon` outranks the older
+ * `.od-footer` rules in shell.css whatever order the stylesheets load in.
+ */
+.od-footer.od-colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px 48px;
+  margin-top: 0;
+  padding-block: 48px 32px;
+  border-top: 1px solid var(--od-border);
+  color: var(--od-text-secondary);
+  font-size: 13px;
+}
+.od-colophon-lead {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.od-colophon-lead p {
+  margin: 0;
+}
+.od-footer.od-colophon .od-brand {
+  font-size: 18px;
+  color: var(--od-text);
+}
+.od-footer.od-colophon nav {
+  margin: 0;
+}
+.od-footer.od-colophon ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.od-footer.od-colophon nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--od-text-secondary);
+  transition: color 140ms;
+}
+.od-footer.od-colophon nav a:hover {
+  color: var(--od-text);
+}
+.od-footer.od-colophon nav a:active {
+  color: var(--od-text-muted);
+}
+.od-footer.od-colophon .od-footer-credit {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--od-border);
+  font: 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+.od-footer.od-colophon .od-footer-credit a {
+  color: var(--od-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.od-footer.od-colophon .od-footer-credit a:hover {
+  text-decoration-thickness: 2px;
+}
+.od-footer.od-colophon :is(a, button):focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media (max-width: 639px) {
+  .od-footer.od-colophon {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 40px 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-footer.od-colophon nav a {
+    transition: none;
+  }
+}

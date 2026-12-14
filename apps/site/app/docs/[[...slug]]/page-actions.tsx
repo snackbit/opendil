@@ -24,8 +24,9 @@ export function PageActions({
       : new URL(basePath + markdownUrl, window.location.href).href;
   return (
     <div className="flex flex-row items-center gap-2 border-b pb-6">
-      <MarkdownCopyButton markdownUrl={markdownUrl} />
+      <MarkdownCopyButton markdownUrl={markdownUrl} className="od-glass-edge" />
       <ViewOptionsPopover
+        className="od-glass-edge"
         markdownUrl={markdownUrl}
         githubUrl={githubUrl}
         pageUrl={pageUrl}

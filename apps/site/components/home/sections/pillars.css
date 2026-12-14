@@ -1,0 +1,194 @@
+/*
+ * Pillars: ruled rows with the code behind each promise. The runtime section's surface change
+ * closes the last row, so it has no bottom rule. Loads after sections.css.
+ */
+.od-section.od-pillars {
+  padding-block: 0;
+}
+.od-pillar {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 40px;
+  padding-block: 56px;
+  border-top: 1px solid var(--od-border);
+}
+.od-pillar h2 {
+  margin: 0 0 16px;
+  font: 600 clamp(24px, 1vw + 16px, 30px) / 1.15 var(--od-font-display);
+  letter-spacing: -0.025em;
+}
+.od-pillar p {
+  margin: 0;
+  max-width: 520px;
+  color: var(--od-text-secondary);
+}
+.od-pillar-text code {
+  padding: 1px 5px;
+  border-radius: var(--od-radius-xs);
+  background: var(--od-surface-muted);
+  font: 0.88em var(--od-font-code);
+  color: var(--od-text);
+}
+.od-pillar-visual {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.od-pillar-visual.od-pillar-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Pillar 02's source and live render take the full row, under the text. */
+.od-pillar:has(.od-pillar-pair) .od-pillar-text,
+.od-pillar-visual.od-pillar-pair {
+  grid-column: 1 / -1;
+}
+
+/*
+ * Build-time highlighted snippets. Code keeps its line breaks and scrolls sideways when a line is
+ * wider than the pane. Fumadocs colours tokens only outside .not-fumadocs-codeblock, so the
+ * snippets and the closing card's install block (.od-code-sample) map the Shiki colours here.
+ */
+.od-snippet {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-lg);
+  background: var(--od-surface);
+  overflow: hidden;
+}
+.od-snippet figcaption {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--od-border);
+  font: 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+.od-snippet pre {
+  margin: 0;
+  padding: 20px;
+  background: transparent !important;
+  font: 12.5px/1.7 var(--od-font-code);
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+/* Fumadocs makes each highlighted <pre> focusable, so a pane that scrolls is keyboard reachable. */
+.od-snippet pre:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -2px;
+  border-radius: 0 0 var(--od-radius-lg) var(--od-radius-lg);
+}
+.od-home :is(.od-snippet, .od-code-sample) .shiki span {
+  color: var(--shiki-light);
+}
+:root:is(.dark, [data-theme="dark"])
+  .od-home
+  :is(.od-snippet, .od-code-sample)
+  .shiki
+  span {
+  color: var(--shiki-dark);
+}
+
+/* Pillar 01: the hero stream, read through stream-signal.ts. */
+.od-stream-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-lg);
+}
+.od-stream-meter-tiles {
+  display: grid;
+  grid-template-columns: repeat(16, 8px);
+  gap: 3px;
+}
+.od-stream-meter-tiles i {
+  height: 8px;
+  border-radius: 1px;
+  background: var(--od-surface-muted);
+}
+.od-stream-meter-tiles i[data-on] {
+  background: var(--od-accent);
+}
+/* The label keeps one width for every state, so the meter's height never follows the stream. */
+.od-stream-meter p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font: 12px var(--od-font-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--od-text-secondary);
+}
+.od-stream-meter [data-meter-label] {
+  min-width: 26ch;
+  white-space: nowrap;
+}
+@media (min-width: 360px) {
+  .od-stream-meter p {
+    flex-wrap: nowrap;
+  }
+}
+.od-stream-meter-source {
+  color: var(--od-text-muted);
+}
+.od-stream-meter[data-status="interactive"] [data-meter-label] {
+  color: var(--od-link);
+}
+
+/*
+ * Pillar 02: the page's one extra renderer, in a pane captioned like the snippet beside it. The
+ * body reserves the height of the finished render, so mounting it shifts nothing; re-measure
+ * after changing scaleSource in pillars.tsx (tests/e2e/landing-sections.spec.ts compares them).
+ */
+.od-pillar-render {
+  background: var(--od-output-light);
+}
+:root:is(.dark, [data-theme="dark"]) .od-pillar-render {
+  background: var(--od-output-dark);
+}
+.od-pillar-render-body {
+  /* 421px of rendered content plus the 2 x 20px padding, rounded up. */
+  min-height: 462px;
+  padding: 20px;
+}
+
+@media (max-width: 1023px) {
+  .od-pillar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Below this the two panes would scroll scale.dil's longest line; they stack instead. */
+@media (max-width: 1079px) {
+  .od-pillar-visual.od-pillar-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .od-pillar {
+    gap: 16px;
+    padding-block: 40px;
+  }
+}
+/* Without JavaScript the render cannot mount; the source pane takes the row alone. */
+@media (scripting: none) {
+  .od-pillar-render {
+    display: none;
+  }
+  .od-pillar-visual.od-pillar-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .od-stream-meter-tiles i {
+    border: 1px solid CanvasText;
+  }
+  .od-stream-meter-tiles i[data-on] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

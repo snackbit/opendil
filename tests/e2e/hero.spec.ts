@@ -12,12 +12,26 @@ test("settings remain scrollable when opened near the bottom of the viewport", a
   await page.goto("./");
   const trigger = page.getByRole("button", { name: "Demo settings" });
   await trigger.scrollIntoViewIfNeeded();
-  await trigger.evaluate((element) =>
+  // The demo toolbar sits high in the first viewport, so a page scroll alone cannot bring it
+  // near the bottom. Push the demo down when needed, then scroll it to 55px above the bottom.
+  await trigger.evaluate((element) => {
+    const shift = window.innerHeight - 55 - element.getBoundingClientRect().top;
+    // The demo's page section, not the toolbar's own <section> (ShellScope).
+    const section = element.closest(".od-hero-stage > section");
+    if (shift > window.scrollY && section instanceof HTMLElement)
+      section.style.marginTop = shift + "px";
     window.scrollBy(
       0,
       element.getBoundingClientRect().top - (window.innerHeight - 55),
-    ),
-  );
+    );
+  });
+  await expect
+    .poll(() =>
+      trigger.evaluate((element) =>
+        Math.round(window.innerHeight - element.getBoundingClientRect().top),
+      ),
+    )
+    .toBe(55);
   await trigger.click();
   const settings = page.locator('[data-slot="popover-content"]');
   await expect(
@@ -87,7 +101,7 @@ test("landing preview renders the real document and its controls work", async ({
   expect((await page.locator(".od-stream-demo").boundingBox())?.height).toBe(
     initial?.height,
   );
-  await expect(page.locator(".od-demo-rate")).toHaveText("150 tok/s");
+  await expect(page.locator(".od-demo-rate")).toHaveText("60 tok/s");
   const rate = page.getByRole("slider", {
     name: "Animation speed",
     exact: true,
@@ -277,6 +291,13 @@ test("the landing preview follows its own pane and yields immediately to the whe
   await watchPaneScrollsAfterWheel(page);
   await page.goto("./");
   await page.locator(".od-stream-demo").scrollIntoViewIfNeeded();
+  // About 200 tok/s (ten steps per PageUp from 60): service-console outgrows the pane after a
+  // few seconds and streams for about ten.
+  const rate = page.getByRole("slider", {
+    name: "Animation speed",
+    exact: true,
+  });
+  for (let step = 0; step < 17; step++) await rate.press("PageUp");
   await page
     .getByRole("combobox", { name: "Demo example", exact: true })
     .click();
@@ -335,25 +356,29 @@ test.describe("on a narrow touch screen", () => {
         (element) => element.scrollHeight - element.clientHeight,
       ),
     ).toBeLessThanOrEqual(1);
-    // Touches over the source reach the page until a tap unlocks the editor.
+    // Touches over the source reach the page until a tap unlocks its scroller.
     const code = page.locator(".od-hero-code");
     await code.scrollIntoViewIfNeeded();
-    const editorReceivesTouches = () =>
+    const scrollerReceivesTouches = () =>
       code.evaluate((element) => {
         const box = element.getBoundingClientRect();
         const hit = document.elementFromPoint(
           box.left + box.width / 2,
           box.top + box.height / 2,
         );
-        return Boolean(hit?.closest(".monaco-editor"));
+        return Boolean(hit?.closest(".od-source-view"));
       });
-    expect(await editorReceivesTouches()).toBe(false);
-    await expect(code.getByText("Tap to scroll code")).toBeVisible();
+    expect(await scrollerReceivesTouches()).toBe(false);
+    // The hint stays off the streaming text until a swipe scrolls the page instead of the code.
+    const hint = code.getByText("Tap to scroll code");
+    await expect(hint).toBeHidden();
+    await code.locator(".od-touch-unlock").dispatchEvent("touchmove");
+    await expect(hint).toBeVisible();
     await code.tap();
-    expect(await editorReceivesTouches()).toBe(true);
+    expect(await scrollerReceivesTouches()).toBe(true);
     await expect(code.getByText("Tap to scroll code")).toBeHidden();
     await output.tap({ position: { x: 8, y: 8 } });
-    expect(await editorReceivesTouches()).toBe(false);
+    expect(await scrollerReceivesTouches()).toBe(false);
   });
 });
 test.describe("without JavaScript", () => {
@@ -367,7 +392,11 @@ test.describe("without JavaScript", () => {
     ).toBeVisible();
     const fallback = page.locator(".od-hero-demo-fallback");
     await expect(fallback.locator("pre")).toContainText("Team members");
-    await expect(fallback).toContainText("Loading the live renderer…");
+    await expect(fallback).toContainText(
+      "Enable JavaScript to run the live demo.",
+    );
+    await expect(fallback.getByText("Loading the live renderer…")).toBeHidden();
+    await expect(fallback.locator(".od-hero-caption")).toBeHidden();
     await expect(page.locator("[data-dil-mode]")).toHaveCount(0);
     for (const id of ["charts", "pricing", "graph"])
       await expect(
@@ -474,9 +503,11 @@ test("site pages fit narrow and wide layouts with independent output styling", a
         ).toBeVisible();
         expect(
           await page.locator(".od-hero-code").evaluate((element) => {
-            const editor = element.querySelector(".monaco-scrollable-element");
-            return editor
-              ? editor.getBoundingClientRect().height <= element.clientHeight
+            const scroller = element.querySelector(".od-source-view");
+            // clientHeight rounds the pane's fractional height down; allow that pixel.
+            return scroller
+              ? scroller.getBoundingClientRect().height <=
+                  element.clientHeight + 1
               : false;
           }),
         ).toBe(true);

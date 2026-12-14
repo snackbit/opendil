@@ -1,6 +1,9 @@
 "use client";
 import { Check, Copy } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** How long "Copied" or "Copy failed" shows before the button returns to "Copy". */
+const statusDuration = 2000;
 
 /** Copies `text` and announces the result. Disabled until hydrated, when copying can work. */
 export function CopyButton({
@@ -12,18 +15,27 @@ export function CopyButton({
 }) {
   const [status, setStatus] = useState("Copy");
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const timer = useRef(0);
+  useEffect(() => {
+    setReady(true);
+    return () => clearTimeout(timer.current);
+  }, []);
+  const show = useCallback((result: string) => {
+    setStatus(result);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setStatus("Copy"), statusDuration);
+  }, []);
   const copy = useCallback(() => {
     const write = navigator.clipboard?.writeText(text);
     if (!write) {
-      setStatus("Copy failed");
+      show("Copy failed");
       return;
     }
     void write.then(
-      () => setStatus("Copied"),
-      () => setStatus("Copy failed"),
+      () => show("Copied"),
+      () => show("Copy failed"),
     );
-  }, [text]);
+  }, [text, show]);
   const Icon = status === "Copied" ? Check : Copy;
   return (
     <>

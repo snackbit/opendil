@@ -4,9 +4,8 @@
  * generated output stay opaque.
  *
  * - .od-glass: blur on the element itself. Use it for the header and leaf popovers. The element
- *   becomes a backdrop root, so glass nested inside it would only blur the element's own content.
- * - .od-glass-layer: blur on a ::before layer, for glass that contains other glass. Do not give
- *   the element a view-transition-name: Chromium then drops the ::before blur.
+ *   becomes a backdrop root, so glass nested inside it would only blur the element's own content;
+ *   glass that contains other glass needs the blur on a ::before layer instead.
  * - .od-glass-edge: hairline, top highlight and a faint fill, no blur. Combine it with an opaque
  *   background-color (menus, buttons, cards) or with .od-glass for a floating glass surface; the
  *   fill is a background-image, so it layers over either.
@@ -20,20 +19,6 @@
 .od-site-header {
   background-color: var(--od-glass-solid);
 }
-.od-glass-layer {
-  position: relative;
-  isolation: isolate;
-  background-color: transparent;
-}
-.od-glass-layer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-color: var(--od-glass-solid);
-  pointer-events: none;
-}
 .od-glass-edge {
   border: 1px solid var(--od-glass-border);
   background-image: linear-gradient(
@@ -46,8 +31,7 @@
 /* Browsers without backdrop-filter keep the solid fill above. Keep the -webkit- pair for Safari. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .od-glass,
-  .od-site-header,
-  .od-glass-layer::before {
+  .od-site-header {
     background-color: var(--od-glass-fill);
     -webkit-backdrop-filter: var(--od-glass-filter);
     backdrop-filter: var(--od-glass-filter);
@@ -57,8 +41,7 @@
 /* People who ask for less transparency or more contrast get the solid fill and no blur. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .od-glass,
-  .od-site-header,
-  .od-glass-layer::before {
+  .od-site-header {
     background-color: var(--od-glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -80,8 +63,7 @@
  */
 @media (forced-colors: active) {
   .od-glass,
-  .od-site-header,
-  .od-glass-layer::before {
+  .od-site-header {
     background-color: Canvas;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -99,5 +81,17 @@
   .od-stream-progress > span {
     forced-color-adjust: none;
     background: Highlight;
+  }
+  /* The current section, the current docs page and slider tracks would otherwise vanish. */
+  .od-primary-nav a[aria-current="page"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .od-controls [data-slot="slider-track"] {
+    outline: 1px solid CanvasText;
   }
 }

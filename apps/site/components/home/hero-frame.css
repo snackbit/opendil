@@ -1,0 +1,511 @@
+/*
+ * The landing demo's frame (components/site/frame.css) and what sits in it: the frame light, the
+ * live workbench adapted to the landing page, and its server-rendered poster. Every workbench
+ * rule is scoped to .od-hero-stage so the playground and docs workbenches keep their own layout.
+ * Sizes come from the stage's custom properties in hero.css.
+ */
+/* The frame (components/site/frame.css) and its light (FrameLight in hero-preview.tsx). */
+.od-hero-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.od-hero-frame-light {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/*
+ * The top edge shows the received share; it dims over 1.2s when the stream stops. The track is a
+ * 21px band centred on the frame's top border, clear of the rounded corners, and fades in over its
+ * first 16px. A full-width light slides in from the left (a composited transform), and its last
+ * 48px fade out, so the line and its glow taper at both ends at any progress.
+ */
+.od-hero-frame-stream {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+  left: 16px;
+  height: 21px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 16px);
+  opacity: 0.45;
+  transition: opacity 1200ms ease-out;
+}
+.od-hero-frame-light[data-stream="running"] .od-hero-frame-stream {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+.od-hero-frame-stream::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* The 1px line on the border row, over a halo that fades out above and below it. */
+  background:
+    linear-gradient(
+        90deg,
+        var(--od-accent) 40%,
+        color-mix(in srgb, var(--od-accent) 50%, #ffffff)
+      )
+      0 10px / 100% 1px no-repeat,
+    linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--od-accent) 12%, transparent) 30%,
+      color-mix(in srgb, var(--od-accent) 45%, transparent) 50%,
+      color-mix(in srgb, var(--od-accent) 12%, transparent) 70%,
+      transparent
+    );
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  transform: translateX(calc((var(--od-stream, 0) - 1) * 100%));
+  transition: transform 180ms linear;
+}
+/* A spotlight on the border ring near a fine pointer: 120ms in, 400ms out. */
+.od-hero-frame-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--od-spot-x, 50%) var(--od-spot-y, 0),
+    color-mix(in srgb, var(--od-accent) 85%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+.od-hero-frame-light[data-spot]::after {
+  opacity: 1;
+  transition-duration: 120ms;
+}
+
+/* The live workbench inside the frame. Its 3px progress bar stays for assistive technology. */
+.od-hero-stage .od-hero-workbench {
+  position: relative;
+  border: 1px solid var(--od-border);
+}
+.od-hero-stage .od-hero-workbench .od-stream-progress {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.od-hero-stage
+  :is(.od-hero-workbench .od-hero-demo-toolbar, .od-hero-poster-bar) {
+  container: od-hero-toolbar / inline-size;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 12px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  border-radius: 11px 11px 0 0;
+}
+.od-hero-stage .od-hero-workbench .od-demo-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.od-hero-caption {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--od-text-muted);
+  font: 12px var(--od-font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.od-hero-caption::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--od-accent);
+  box-shadow: 0 0 6px var(--od-accent);
+}
+@container od-hero-toolbar (min-width: 1100px) {
+  .od-hero-caption {
+    display: inline;
+  }
+}
+.od-hero-stage .od-hero-workbench .od-example-picker-compact {
+  min-width: 0;
+}
+.od-hero-stage .od-hero-workbench .od-demo-actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+/* The package's focus ring is removed in the toolbar (playback.css), so focus draws an outline. */
+.od-hero-stage .od-hero-workbench .od-demo-actions button:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: 2px;
+}
+.od-hero-stage .od-hero-workbench .od-hero-output:focus-visible {
+  outline: 2px solid var(--od-focus);
+  outline-offset: -2px;
+}
+/* Wheeling past either pane's end scrolls the page: the frame fills most of the first viewport. */
+.od-hero-stage .od-hero-workbench .od-hero-output {
+  overscroll-behavior: auto;
+}
+/* The slider keeps its accessible name; the visible label gives way to the caption. */
+.od-hero-stage .od-hero-workbench .od-demo-speed-label {
+  display: none;
+}
+.od-hero-stage .od-hero-workbench .od-demo-rate-control {
+  grid-template-columns: auto 84px;
+}
+
+/* The poster (hero-poster.tsx): the same chrome around the highlighted source and a sketch. */
+.od-hero-demo-fallback {
+  --od-preview-canvas: #ffffff;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--od-border);
+  border-radius: 12px;
+  background: var(--od-surface);
+}
+:root.dark .od-hero-demo-fallback,
+:root[data-theme="dark"] .od-hero-demo-fallback {
+  --od-preview-canvas: #171717;
+}
+.od-hero-poster-bar {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--od-border);
+  background: var(--od-surface-subtle);
+}
+/* The live toolbar's spacing (.od-demo-caption in workbench.css), so nothing moves at the swap. */
+.od-hero-poster-caption {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.od-hero-poster-caption > i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--od-border-strong);
+}
+.od-hero-poster-caption > .od-hero-caption {
+  margin-left: 12px;
+}
+/* Narrower toolbars drop the window dots, and the picker truncates before anything wraps. */
+@container od-hero-toolbar (max-width: 899px) {
+  .od-demo-caption i,
+  .od-hero-poster-caption > i {
+    display: none;
+  }
+}
+.od-hero-poster-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--od-border-strong);
+  border-radius: 4px;
+  background: var(--od-surface);
+  font: 11px var(--od-font-code);
+  white-space: nowrap;
+}
+.od-hero-poster-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.od-hero-poster-source {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--od-border);
+  border-bottom-left-radius: 11px;
+  background: var(--od-surface-subtle);
+}
+/* Dimmed like the live view's first frame, where nothing has arrived yet. */
+.od-hero-poster-source .od-source-line {
+  opacity: 0.3;
+}
+.od-hero-poster-source > pre {
+  margin: 0;
+  padding: 16px;
+  font: 12px/21px var(--od-font-code);
+  overflow: auto;
+}
+.od-hero-poster-output {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 24px 28px;
+  border-bottom-right-radius: 11px;
+  background: var(--od-preview-canvas);
+  color: var(--od-text-secondary);
+}
+.od-hero-poster-sketch {
+  display: grid;
+  flex: 0 1 auto;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+}
+.od-hero-poster-sketch i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.od-hero-poster-sketch [data-part="title"] {
+  width: 55%;
+  height: 24px;
+}
+.od-hero-poster-sketch [data-part="line"] {
+  width: 78%;
+}
+.od-hero-poster-sketch [data-part="track"] {
+  height: 4px;
+  margin-block: 8px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--od-accent) 55%, transparent) 25%,
+    color-mix(in srgb, currentColor 14%, transparent) 25%
+  );
+}
+.od-hero-poster-sketch [data-part="figure"] {
+  justify-self: end;
+  width: 30%;
+  height: 32px;
+}
+.od-hero-poster-sketch [data-part="bars"] {
+  display: flex;
+  align-items: flex-end;
+  gap: 12%;
+  height: 120px;
+  padding-inline: 6%;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.od-hero-poster-sketch [data-part="bars"] i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--od-accent) 40%, transparent);
+}
+.od-hero-poster-sketch [data-part="bars"] i:nth-child(1) {
+  height: 29%;
+}
+.od-hero-poster-sketch [data-part="bars"] i:nth-child(2) {
+  height: 58%;
+}
+.od-hero-poster-sketch [data-part="bars"] i:nth-child(3) {
+  height: 87%;
+}
+.od-hero-poster-note {
+  flex: none;
+  margin: auto 0 0;
+  font: 12px var(--od-font-code);
+}
+/* Fast loads replace the poster before its output appears; slow ones fade it in. */
+.od-hero-poster-sketch,
+.od-hero-poster-note {
+  animation: od-poster-in 200ms 700ms both;
+}
+@keyframes od-poster-in {
+  from {
+    opacity: 0;
+  }
+}
+.od-hero-poster-note[data-no-js] {
+  display: none;
+}
+/*
+ * Without JavaScript the poster is the final state: full-strength source and sketch at once, no
+ * caption since nothing streams, and a note in place of the loading one.
+ */
+@media (scripting: none) {
+  .od-hero-poster-source .od-source-line,
+  .od-hero-poster-sketch,
+  .od-hero-poster-note {
+    animation: none;
+    opacity: 1;
+  }
+  .od-hero-poster-bar .od-hero-caption,
+  .od-hero-poster-note[data-js] {
+    display: none;
+  }
+  .od-hero-poster-note[data-no-js] {
+    display: block;
+  }
+}
+
+/* The source fills its pane; see touch-unlock.tsx. */
+.od-touch-unlock {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.od-touch-unlock-hint {
+  display: none;
+}
+
+/* From 768px the panes fill the frame box the stage gives them (hero.css). */
+@media (min-width: 768px) {
+  .od-hero-stage .od-preview-frame,
+  .od-hero-stage .od-hero-frame,
+  .od-hero-frame > :is(.od-hero-workbench, .od-hero-demo-fallback) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .od-hero-stage .od-hero-workbench .od-hero-demo,
+  .od-hero-poster-panes {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+@media (max-width: 767px) {
+  .od-hero-stage .od-hero-workbench .od-playback-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The page is the only vertical scroller: a short source tail, then an output that grows
+     with its content (wide content still scrolls sideways). */
+  .od-stream-demo.od-hero-workbench .od-hero-demo {
+    grid-template-rows: var(--od-hero-source-tail) auto;
+    height: auto;
+  }
+  .od-hero-stage .od-hero-workbench .od-hero-output {
+    height: auto;
+    max-height: none;
+    min-height: var(--od-hero-output-min);
+    overflow-x: auto;
+  }
+  .od-hero-poster-panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--od-hero-source-tail) var(--od-hero-output-min);
+  }
+  .od-hero-poster-source {
+    border-right: 0;
+    border-bottom: 1px solid var(--od-border);
+    border-bottom-left-radius: 0;
+  }
+  .od-hero-poster-output {
+    border-bottom-left-radius: 11px;
+    padding: 20px;
+  }
+  /* One toolbar row: a truncating picker and icon-only buttons with 40px hit areas. */
+  .od-hero-stage
+    :is(.od-hero-workbench .od-hero-demo-toolbar, .od-hero-poster-bar) {
+    gap: 8px;
+    padding: 0 6px;
+  }
+  .od-hero-stage .od-hero-workbench .od-demo-rate-control {
+    display: none;
+  }
+  .od-hero-stage .od-hero-workbench .od-example-picker-compact {
+    max-width: 100%;
+  }
+  .od-hero-stage .od-hero-workbench .od-demo-actions {
+    gap: 12px;
+    margin-left: auto;
+    padding-right: 6px;
+  }
+  .od-hero-stage .od-hero-workbench .od-demo-actions button {
+    position: relative;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+  }
+  .od-hero-stage .od-hero-workbench .od-demo-actions button::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+/* The narrowest phones: 12px output padding keeps the hero's price on one line. */
+@media (max-width: 359px) {
+  .od-hero-stage .od-hero-workbench .od-hero-output {
+    padding-inline: 12px;
+  }
+}
+/* Touch swipes over the locked source scroll the page; a tap unlocks the source scroller. The
+   hint shows briefly after such a swipe (touch-unlock.tsx), at the top, away from the caret. */
+@media (max-width: 767px) and (pointer: coarse) {
+  .od-touch-unlock:not([data-unlocked]) .od-source-view {
+    pointer-events: none;
+  }
+  .od-touch-unlock .od-touch-unlock-hint {
+    display: block;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 160ms,
+      visibility 160ms;
+    padding: 2px 8px;
+    border: 1px solid var(--od-border);
+    border-radius: var(--od-radius-full);
+    background: var(--od-surface);
+    color: var(--od-text-secondary);
+    font: 11px var(--od-font-code);
+    pointer-events: none;
+  }
+  .od-touch-unlock[data-hint]:not([data-unlocked]) .od-touch-unlock-hint {
+    visibility: visible;
+    opacity: 1;
+  }
+  .od-touch-unlock[data-unlocked]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--od-link);
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-hero-frame-light::after {
+    display: none;
+  }
+  .od-hero-poster-sketch,
+  .od-hero-poster-note {
+    animation-duration: 1ms;
+  }
+}
+/* Forced colours drop the light; the progress bar returns (glass.css colours its fill). */
+@media (forced-colors: active) {
+  .od-hero-frame-light {
+    display: none;
+  }
+  .od-hero-stage .od-hero-workbench .od-stream-progress {
+    position: static;
+    width: auto;
+    height: 3px;
+    overflow: visible;
+    clip-path: none;
+  }
+}

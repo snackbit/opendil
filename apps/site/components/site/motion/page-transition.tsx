@@ -19,8 +19,9 @@ const routeClasses = { [routeTransitionType]: "od-route", default: "none" };
  * Fades a page out and the next one in when a header section link navigates. It renders no
  * element of its own: React names the page's top-level elements for the duration of the
  * transition, so grids that select their direct children (the docs layout) keep working.
- * Use it in page.tsx files, not layouts, which persist and never enter or exit; give it a key
- * when one page file serves several URLs, so each URL enters and exits on its own.
+ * A boundary animates only when it is the outermost thing React inserts or removes. Place it
+ * where a section begins: in the section's layout when it has one (the docs, whose layout enters
+ * and exits when the section changes and persists between its pages), otherwise in the page.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   return (

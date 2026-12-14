@@ -1,6 +1,6 @@
 "use client";
+import { SkipForward, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DEMO_TOKEN_RATE } from "@/components/playback/defaults";
 import { unpackOffsets } from "@/components/playback/replay-delivery";
 import { DemoRenderer } from "@/components/playback/demo-renderer";
 import { DemoSettings } from "@/components/playback/demo-settings";
@@ -9,7 +9,6 @@ import { useDemoOptions } from "@/components/playback/use-demo-options";
 import { usePreviewFollow } from "@/components/playback/use-preview-follow";
 import { useReplay } from "@/components/playback/use-replay";
 import { useSiteTheme } from "@/components/site/site-theme";
-import { SourceEditor } from "@/components/workbench/editor/source-editor";
 import { ExamplePicker } from "@/components/workbench/example-picker";
 import { StreamingWorkbench } from "@/components/workbench/streaming-workbench";
 import {
@@ -17,20 +16,40 @@ import {
   type ExampleDefinition,
 } from "@/lib/examples/catalog";
 import type { HeroExample } from "./hero-examples";
+import { HeroCaption } from "./hero-poster";
+import { SourceView } from "./source/source-view";
+import { publishStream, resetStream } from "./stream-signal";
 import { TouchUnlock } from "./touch-unlock";
 
+// Phones show the playback buttons icon-only, so Finish and Reset get icons apart from Replay's.
+const playbackIcons = {
+  finish: <SkipForward size={14} />,
+  reset: <Undo2 size={14} />,
+};
+
+/*
+ * Slower than the playground's DEMO_TOKEN_RATE: the landing stream should still be running while
+ * a visitor reads the headline and reaches for the slider (team-budget takes about 9s).
+ */
+const HERO_TOKEN_RATE = 60;
+
 export interface HeroDemoProps {
-  /** Source and token count for every featured example, keyed by id. */
+  /** Source, token data and highlighting runs for every featured example, keyed by id. */
   examples: Readonly<Record<string, HeroExample>>;
+  /** The example shown first, also by the poster. */
+  initial: string;
 }
 
 /**
  * The landing preview: replays a featured example into a live renderer next to its source.
- * Loaded only through hero-preview.tsx, so the renderer and Monaco stay out of the page chunk.
+ * Loaded only through hero-preview.tsx, so the renderer stays out of the page chunk. The source
+ * pane is a static highlighted view (source/), so the landing page never loads Monaco.
  */
-export function HeroDemo({ examples }: HeroDemoProps) {
-  const [id, setId] = useState("team-budget");
-  const [rate, setRate] = useState(DEMO_TOKEN_RATE);
+export function HeroDemo({ examples, initial }: HeroDemoProps) {
+  const [id, setId] = useState(initial);
+  const [rate, setRate] = useState(HERO_TOKEN_RATE);
+  // StreamingExample remounts per example, so the stream signal resets only when the demo leaves.
+  useEffect(() => resetStream, []);
   const example =
     featuredExamples.find((item) => item.id === id) ?? featuredExamples[0];
   const entry = example && examples[example.id];
@@ -41,6 +60,7 @@ export function HeroDemo({ examples }: HeroDemoProps) {
       example={example}
       source={entry.source}
       offsets={entry.offsets}
+      runs={entry.runs}
       examples={examples}
       onExample={setId}
       initialRate={rate}
@@ -53,6 +73,7 @@ function StreamingExample({
   example,
   source,
   offsets,
+  runs,
   examples,
   onExample,
   initialRate,
@@ -61,6 +82,7 @@ function StreamingExample({
   example: ExampleDefinition;
   source: string;
   offsets: string;
+  runs: readonly number[];
   examples: Readonly<Record<string, HeroExample>>;
   onExample: (id: string) => void;
   initialRate: number;
@@ -136,6 +158,14 @@ function StreamingExample({
   }, [play]);
   const received = showAll ? source.length : run > 0 ? offset : 0;
   const done = received === source.length;
+  useEffect(() => {
+    publishStream({
+      fraction: received / source.length,
+      running: running && !done,
+      run,
+      exampleId: example.id,
+    });
+  }, [received, source.length, running, done, run, example.id]);
   const output = useRef<HTMLDivElement>(null);
   usePreviewFollow(
     output,
@@ -144,6 +174,7 @@ function StreamingExample({
     options.autoScroll,
     options.scrollBehavior,
     options.scrollPadding,
+    { restAtTop: true },
   );
   return (
     <StreamingWorkbench
@@ -154,15 +185,18 @@ function StreamingExample({
       fraction={received / source.length}
       run={run}
       selection={
-        <ExamplePicker
-          value={example.id}
-          onChange={onExample}
-          items={featuredExamples}
-          label="Demo example"
-          compact
-          filename
-          detail={detail}
-        />
+        <>
+          <ExamplePicker
+            value={example.id}
+            onChange={onExample}
+            items={featuredExamples}
+            label="Demo example"
+            compact
+            filename
+            detail={detail}
+          />
+          <HeroCaption />
+        </>
       }
       actions={
         <>
@@ -177,6 +211,7 @@ function StreamingExample({
             onReplay={play}
             onFinish={show}
             onReset={reset}
+            icons={playbackIcons}
           />
           <DemoSettings
             {...options}
@@ -191,14 +226,11 @@ function StreamingExample({
       }
       source={
         <TouchUnlock>
-          <SourceEditor
-            key={run}
-            value={source}
-            readOnly
-            appearance="subtle"
-            generatedLength={received}
-            followTail
-            label="Incoming DIL source"
+          <SourceView
+            source={source}
+            runs={runs}
+            received={received}
+            run={run}
           />
         </TouchUnlock>
       }

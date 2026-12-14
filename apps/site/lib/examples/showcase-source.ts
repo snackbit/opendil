@@ -13,11 +13,13 @@ export function showcaseSource(source: string): string {
       x: item.x,
       y: item.y
     })),
-    edges: [[0, 1], [0, 2], [1, 3], [2, 4]].map(([source, target], index) => ({
-      id: String(index),
-      source: String(source),
-      target: String(target)
-    }))
+    edges: [[0, 1], [0, 2], [1, 3], [2, 4]].map(
+      ([source, target], index) => ({
+        id: String(index),
+        source: String(source),
+        target: String(target)
+      })
+    )
   }}
   selectedId={String(node)}
   onSelect={id => setNode(Number(id))}

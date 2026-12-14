@@ -203,6 +203,9 @@ it("featured examples cover four token sizes with readable lines and real contro
     expect(count, example.id).toBeLessThan(limit.max);
     expect(source).toMatch(/onChange=/);
     expect(source).toMatch(/onClick=/);
+    // The landing source pane shows 55 columns without scrolling sideways.
+    const widest = Math.max(...source.split("\n").map((line) => line.length));
+    expect(widest, example.id).toBeLessThanOrEqual(55);
   });
 });
 it("catalog examples contain complete DIL and have stable link identities", () => {
