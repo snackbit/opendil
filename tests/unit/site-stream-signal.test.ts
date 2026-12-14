@@ -44,6 +44,16 @@ it("notifies listeners only when a field changes", () => {
   expect(listener).toHaveBeenCalledTimes(2);
 });
 
+it("notifies when only the run's trigger changes", () => {
+  const listener = vi.fn();
+  const unsubscribe = subscribeStream(listener);
+  publishStream({ ...streaming, trigger: "view" });
+  publishStream({ ...streaming, trigger: "replay" });
+  unsubscribe();
+  expect(listener).toHaveBeenCalledTimes(2);
+  expect(readStream().trigger).toBe("replay");
+});
+
 it("keeps the stored state independent of the caller's object", () => {
   const state = { ...streaming };
   publishStream(state);

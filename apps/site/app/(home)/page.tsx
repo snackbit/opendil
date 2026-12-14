@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 // Shared landing rules load before the hero and section stylesheets their components import.
 import "@/components/home/home.css";
+import { FieldSlot } from "@/components/home/field/field-slot";
 import { Hero } from "@/components/home/hero";
 import { heroExamples } from "@/components/home/hero-examples";
 import { HeroPreview } from "@/components/home/hero-preview";
@@ -54,11 +55,7 @@ export default function HomePage() {
       <main className="od-home">
         {/* The stage spans the viewport; the field slot sits behind the hero and the demo. */}
         <div className="od-hero-stage">
-          <div
-            className="od-hero-field"
-            aria-hidden="true"
-            data-field-state="poster"
-          />
+          <FieldSlot />
           <Hero />
           <section className="od-container" aria-label="Source to interface">
             <div className="od-preview-frame">

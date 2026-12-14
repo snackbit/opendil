@@ -1,0 +1,71 @@
+/*
+ * The page backdrop below the hero: the hero's light field (components/home/field/) continues in
+ * static CSS, so the lattice fades out under the demo frame. Colours and the intensity setting
+ * come from the field's tokens (--lf-*, field/field.css).
+ *
+ * Every layer is a full-bleed pseudo-element under the content (z-index -1). .od-home clips
+ * horizontally, so the 100vw layers never add sideways scrolling.
+ */
+.od-home {
+  overflow-x: clip;
+}
+.od-works-with {
+  position: relative;
+}
+.od-works-with::before,
+.od-works-with::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  pointer-events: none;
+  /* The container's left edge, in the layer's own coordinates. */
+  --lf-edge: calc(
+    50% - min(50% - var(--od-page-gutter), var(--od-page-max) / 2)
+  );
+}
+
+/*
+ * Under the hero: the lattice continues under the frame and fades out, with the frame's light
+ * beneath it. It starts 160px inside the hero stage, where the canvas fades out over it, and its
+ * dots line up with the canvas's (centred, 8.5px above the stage's bottom edge).
+ */
+.od-works-with::before {
+  top: -160px;
+  height: 720px;
+  background: radial-gradient(
+      circle at center,
+      var(--lf-dot) 0.75px,
+      transparent 1.25px
+    )
+    50% -0.5px / 16px 16px;
+  /* Clear of the works-with row's text across the content column; longer in the page margins. */
+  mask-image:
+    linear-gradient(#000, rgb(0 0 0 / 55%) 160px, transparent 196px),
+    linear-gradient(
+      90deg,
+      #000,
+      transparent calc(var(--lf-edge) - 8px),
+      transparent calc(100% - var(--lf-edge) + 8px),
+      #000
+    ),
+    linear-gradient(#000, rgb(0 0 0 / 55%) 160px, transparent 640px);
+  mask-composite: add, intersect;
+}
+.od-works-with::after {
+  top: -160px;
+  height: 480px;
+  background: radial-gradient(
+    45% 140px at 50% 60px,
+    var(--lf-glow-soft),
+    transparent
+  );
+}
+
+@media (forced-colors: active) {
+  .od-works-with::before,
+  .od-works-with::after {
+    display: none;
+  }
+}

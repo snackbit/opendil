@@ -12,7 +12,14 @@ export interface StreamState {
   run: number;
   /** The id of the example being streamed; empty when no demo is mounted. */
   exampleId: string;
+  /**
+   * What started the current run: the demo coming into view, or a visitor's Replay. Absent
+   * before the first run.
+   */
+  trigger?: StreamTrigger;
 }
+
+export type StreamTrigger = "view" | "replay";
 
 type Listener = (state: StreamState) => void;
 
@@ -31,7 +38,8 @@ export function publishStream(state: StreamState): void {
     state.fraction === current.fraction &&
     state.running === current.running &&
     state.run === current.run &&
-    state.exampleId === current.exampleId
+    state.exampleId === current.exampleId &&
+    state.trigger === current.trigger
   )
     return;
   current = Object.freeze({ ...state });

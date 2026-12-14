@@ -1,5 +1,6 @@
 import { repository } from "@/components/site/repository";
 import "./sections.css";
+import "./backdrop.css";
 
 /** The runnable chat apps in the repository's examples/ folder, described from their READMEs. */
 const exampleApps = [

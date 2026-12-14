@@ -25,9 +25,10 @@
   position: relative;
   z-index: 0;
 }
+/* The field reaches up behind the sticky header, so the header glass has light to blur. */
 .od-hero-field {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--od-header-height)) 0 0;
   z-index: -1;
   pointer-events: none;
 }
@@ -89,6 +90,10 @@
   line-height: 1.55;
   letter-spacing: -0.01em;
   text-wrap: pretty;
+}
+/* Light theme: a darker grey keeps the paragraph at 7:1 over the field's lilac wash. */
+:root:not(.dark, [data-theme="dark"]) .od-hero-copy {
+  color: #464d5f;
 }
 .od-hero-actions {
   grid-area: actions;

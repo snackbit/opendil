@@ -1,0 +1,200 @@
+/*
+ * The hero's light field (field-slot.tsx, hero-field.tsx) and its CSS poster. The poster is in
+ * the server HTML and stays under the canvas: a resting lattice in the slot, and the frame's glow
+ * and rays on the frame's wrapper (it sits where the frame starts, which the slot cannot know).
+ * The canvas fades in over it after its first frame. Without WebGL2, with Save-Data and in print
+ * the poster is all there is; forced colours show neither.
+ *
+ * The lattice is centred, with dot centres 8.5px above the slot's bottom edge, like the shader's
+ * (field-geometry.ts) and the page backdrop's (sections/backdrop.css), so the layers line up.
+ */
+
+/* Shared tokens of the field's CSS layers. Light theme first; data-intensity tunes the light. */
+.od-home {
+  --lf-ink: 37 40 56;
+  --lf-violet: 124 104 255;
+  --lf-accent: 94 76 255;
+  --lf-dot-a: 15%;
+  --lf-glow-a: 26%;
+  --lf-glow-soft-a: 10%;
+  --lf-ray-a: 16%;
+  --lf-closing-a: 26%;
+  --lf-line-a: 55%;
+  --lf-dash-a: 30%;
+  --lf-dot: rgb(var(--lf-ink) / var(--lf-dot-a));
+  --lf-dot-lit: rgb(var(--lf-accent) / 40%);
+  --lf-glow: rgb(var(--lf-violet) / var(--lf-glow-a));
+  --lf-glow-soft: rgb(var(--lf-violet) / var(--lf-glow-soft-a));
+  --lf-closing: rgb(var(--lf-violet) / var(--lf-closing-a));
+  --lf-line: rgb(var(--lf-accent) / var(--lf-line-a));
+  --lf-dash: rgb(var(--lf-accent) / var(--lf-dash-a));
+}
+:root.dark .od-home,
+:root[data-theme="dark"] .od-home {
+  --lf-ink: 150 156 182;
+  --lf-violet: 92 66 255;
+  --lf-accent: 167 156 255;
+  --lf-glow-a: 30%;
+  --lf-glow-soft-a: 12%;
+  --lf-ray-a: 22%;
+  --lf-closing-a: 45%;
+  --lf-line-a: 70%;
+  --lf-dash-a: 35%;
+  --lf-dot-lit: rgb(var(--lf-accent) / 50%);
+}
+.od-home:has(.od-hero-field[data-intensity="quiet"]) {
+  --lf-glow-a: 12%;
+  --lf-glow-soft-a: 5%;
+  --lf-ray-a: 10%;
+  --lf-closing-a: 12%;
+}
+:is(:root.dark, :root[data-theme="dark"])
+  .od-home:has(.od-hero-field[data-intensity="quiet"]) {
+  --lf-glow-a: 18%;
+  --lf-glow-soft-a: 7%;
+  --lf-ray-a: 14%;
+  --lf-closing-a: 30%;
+}
+.od-home:has(.od-hero-field[data-intensity="bold"]) {
+  --lf-glow-a: 30%;
+  --lf-glow-soft-a: 12%;
+  --lf-ray-a: 20%;
+  --lf-closing-a: 30%;
+}
+:is(:root.dark, :root[data-theme="dark"])
+  .od-home:has(.od-hero-field[data-intensity="bold"]) {
+  --lf-glow-a: 40%;
+  --lf-glow-soft-a: 16%;
+  --lf-ray-a: 28%;
+  --lf-closing-a: 55%;
+}
+
+.od-hero-field {
+  overflow: hidden;
+}
+.od-hero-field > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.od-hero-field:is([data-field-state="running"], [data-field-state="rest"])
+  > canvas {
+  opacity: 1;
+}
+
+/* Poster: the resting lattice, from under the header to the fade above the page backdrop. */
+.od-hero-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at center,
+      var(--lf-dot) 0.75px,
+      transparent 1.25px
+    )
+    50% calc(100% - 0.5px) / 16px 16px;
+  mask-image: linear-gradient(
+    transparent var(--od-header-height),
+    #000 calc(var(--od-header-height) + 56px),
+    #000 calc(100% - 150px),
+    transparent calc(100% - 4px)
+  );
+  transition: opacity 300ms ease-out;
+}
+/* Poster: the frame's glow and rays, rising from its top edge. */
+.od-hero-stage .od-preview-frame::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  height: 640px;
+  margin-top: -420px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      52% 240px at 50% 420px,
+      var(--lf-glow),
+      var(--lf-glow-soft) 45%,
+      transparent
+    ),
+    radial-gradient(62% 300px at 50% 560px, var(--lf-glow-soft), transparent),
+    conic-gradient(
+      from -36.25deg at 50% 1320px,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0)) 0deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.01)) 2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.03)) 4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.04)) 6deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.26)) 8.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.39)) 10.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.15)) 12.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.07)) 14.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.13)) 16.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.44)) 18.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.42)) 20.1deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.47)) 22.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.24)) 24.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.15)) 26.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.43)) 28.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.26)) 30.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.65)) 32.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.04)) 34.2deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.21)) 36.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.4)) 38.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.67)) 40.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.03)) 42.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.16)) 44.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.09)) 46.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.45)) 48.3deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.18)) 50.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.22)) 52.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.24)) 54.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.11)) 56.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.47)) 58.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.31)) 60.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.18)) 62.4deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.3)) 64.5deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.29)) 66.5deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.24)) 68.5deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.07)) 70.5deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0)) 72.5deg,
+      transparent 72.5deg
+    );
+  mask-image: linear-gradient(transparent, #000 50%);
+  transition: opacity 300ms ease-out;
+}
+.od-hero-field:is(
+    [data-field-state="running"],
+    [data-field-state="rest"]
+  )::before,
+.od-hero-stage:has(
+    > .od-hero-field:is([data-field-state="running"], [data-field-state="rest"])
+  )
+  .od-preview-frame::before {
+  opacity: 0;
+}
+/* Phones get the poster only without WebGL2: the glow, and no dots behind the text. */
+@media (max-width: 767px) {
+  .od-hero-field::before {
+    display: none;
+  }
+}
+@media print {
+  .od-hero-field > canvas {
+    display: none;
+  }
+  .od-hero-field::before,
+  .od-hero-stage .od-preview-frame::before {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .od-hero-field,
+  .od-hero-stage .od-preview-frame::before {
+    display: none;
+  }
+}

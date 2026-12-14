@@ -115,6 +115,18 @@
     width: 30px;
   }
 }
+/* Two panes side by side on a narrow screen: no line-number gutter, so the lines keep their room. */
+@media (min-width: 768px) and (max-width: 1000px) {
+  .od-source-view pre {
+    padding-right: 4px;
+  }
+  .od-source-line {
+    padding-left: 8px;
+  }
+  .od-source-line::before {
+    display: none;
+  }
+}
 @media (forced-colors: active) {
   .od-source-caret {
     background: CanvasText;

@@ -18,7 +18,11 @@ import {
 import type { HeroExample } from "./hero-examples";
 import { HeroCaption } from "./hero-poster";
 import { SourceView } from "./source/source-view";
-import { publishStream, resetStream } from "./stream-signal";
+import {
+  publishStream,
+  resetStream,
+  type StreamTrigger,
+} from "./stream-signal";
 import { TouchUnlock } from "./touch-unlock";
 
 // Phones show the playback buttons icon-only, so Finish and Reset get icons apart from Replay's.
@@ -124,12 +128,18 @@ function StreamingExample({
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const root = useRef<HTMLDivElement>(null),
-    started = useRef(showAll);
-  const play = useCallback(() => {
-    started.current = true;
-    setShowAll(false);
-    beginReplay();
-  }, [beginReplay]);
+    started = useRef(showAll),
+    trigger = useRef<StreamTrigger | undefined>(undefined);
+  const start = useCallback(
+    (cause: StreamTrigger) => {
+      started.current = true;
+      trigger.current = cause;
+      setShowAll(false);
+      beginReplay();
+    },
+    [beginReplay],
+  );
+  const play = useCallback(() => start("replay"), [start]);
   const show = useCallback(() => {
     started.current = true;
     setShowAll(true);
@@ -147,7 +157,7 @@ function StreamingExample({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting) && !started.current) {
-          play();
+          start("view");
           observer.disconnect();
         }
       },
@@ -155,7 +165,7 @@ function StreamingExample({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [play]);
+  }, [start]);
   const received = showAll ? source.length : run > 0 ? offset : 0;
   const done = received === source.length;
   useEffect(() => {
@@ -164,6 +174,7 @@ function StreamingExample({
       running: running && !done,
       run,
       exampleId: example.id,
+      ...(run > 0 && trigger.current ? { trigger: trigger.current } : {}),
     });
   }, [received, source.length, running, done, run, example.id]);
   const output = useRef<HTMLDivElement>(null);
