@@ -9,7 +9,7 @@ import { repository } from "./repository";
 export function SiteFooter() {
   if (usePathname().startsWith("/docs")) return null;
   return (
-    <footer className="od-footer od-colophon od-container">
+    <footer className="od-footer od-container">
       <div className="od-colophon-lead">
         <Brand />
         <p>Open source. Built for your application.</p>

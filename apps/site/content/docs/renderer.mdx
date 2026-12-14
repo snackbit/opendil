@@ -477,7 +477,9 @@ In host and Shadow DOM modes, `diagnostics` decides what readers see. `Problem` 
   text={text}
   diagnostics={{
     console: false,
-    Problem: ({ error }) => <span role="alert">Couldn't show this ({error.code})</span>,
+    Problem: ({ error }) => (
+      <span role="alert">Couldn't show this ({error.code})</span>
+    ),
   }}
 />
 ```
@@ -527,7 +529,9 @@ async function copy() {
 ```ts
 import { extractDilText } from "@snackbit/opendil/lib";
 
-const { text, truncated, components } = extractDilText(answer, { maxLength: 500 });
+const { text, truncated, components } = extractDilText(answer, {
+  maxLength: 500,
+});
 ```
 
 `maxLength` (default 2,000) bounds the returned text and `maxSourceLength` (default 1 MiB) the source it reads; `truncated` reports either cut or a parser depth/node limit. `components` lists your capitalized components in document order, each with the attributes it would receive as strings: quoted values and JSON string literals.

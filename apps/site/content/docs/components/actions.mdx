@@ -17,7 +17,13 @@ An explicit action, such as "Add one" or "Copy report".
 
 ```dil
 {@body const [count,setCount] = DIL.useState(0)}
-<button variant="outline" size="sm" onClick={() => setCount(previous => previous + 1)}>Add one</button>
+<button
+  variant="outline"
+  size="sm"
+  onClick={() => setCount(previous => previous + 1)}
+>
+  Add one
+</button>
 <text>Count: {count}</text>
 ```
 
@@ -45,8 +51,15 @@ A whole card that acts as one button.
 
 ```dil
 {@body const [selected,setSelected] = DIL.useState(false)}
-<pressable border padding={4} radius="xl" gap={2} onClick={() => setSelected(previous => !previous)}>
-  <title>Alpha option</title><text>Select this local option.</text>
+<pressable
+  border
+  padding={4}
+  radius="xl"
+  gap={2}
+  onClick={() => setSelected(previous => !previous)}
+>
+  <title>Alpha option</title>
+  <text>Select this local option.</text>
   <badge>{selected ? "Selected" : "Not selected"}</badge>
 </pressable>
 ```
@@ -73,8 +86,20 @@ A row of segments that selects one value from a short list.
 
 ```dil
 {@body const [view,setView] = DIL.useState("summary")}
-<segmented-control aria-label="View" value={view} onChange={setView} options={[{value:"summary",label:"Summary"},{value:"details",label:"Details"}]}/>
-{#if view === "summary"}<text>Summary content.</text>{:else}<text>Detailed content.</text>{/if}
+<segmented-control
+  aria-label="View"
+  value={view}
+  onChange={setView}
+  options={[
+    { value: "summary", label: "Summary" },
+    { value: "details", label: "Details" }
+  ]}
+/>
+{#if view === "summary"}
+  <text>Summary content.</text>
+{:else}
+  <text>Detailed content.</text>
+{/if}
 ```
 
 **Attributes**
@@ -99,7 +124,9 @@ DIL has no tabs tag. To show one view at a time, bind a `segmented-control` to s
 
 ```dil
 {@body const report = "Review complete: Alpha and Beta checked."}
-<button onClick={() => GenUI.copy(report)}><icon name="copy"/> Copy report</button>
+<button onClick={() => GenUI.copy(report)}>
+  <icon name="copy"/> Copy report
+</button>
 ```
 
 The rules:

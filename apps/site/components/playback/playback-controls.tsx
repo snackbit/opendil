@@ -42,6 +42,8 @@ export function PlaybackControls({
   icons,
 }: PlaybackControlsProps) {
   const resettable = complete && !preparing;
+  // A finished stream shows a disabled Pause, whether it ended by itself or through Finish.
+  const pausable = running || complete;
   return (
     <>
       <HeroRate value={rate} onChange={onRate} />
@@ -51,9 +53,9 @@ export function PlaybackControls({
         onClick={onPause}
         disabled={disabled || complete || preparing || !canPause}
       >
-        {running ? <Pause size={14} /> : <Play size={14} />}
+        {pausable ? <Pause size={14} /> : <Play size={14} />}
         <span className="od-playback-label">
-          {running ? "Pause" : "Resume"}
+          {pausable ? "Pause" : "Resume"}
         </span>
       </Button>
       <Button

@@ -21,6 +21,11 @@ export interface SourceReveal {
   update(received: number): void;
   /** Scrolls back to the top and follows the tail again, as after a replay. */
   resume(): void;
+  /**
+   * Turns tail following on or off ("Follow streaming content" in Demo settings). Turning it back
+   * on mid-stream follows from the next update, unless the reader has scrolled since the replay.
+   */
+  setFollow(enabled: boolean): void;
   /** Restores the fully received markup and removes the listeners. */
   dispose(): void;
 }
@@ -49,6 +54,7 @@ export function createSourceReveal(
   let boundary = count;
   let received = length;
   let following = true;
+  let enabled = true;
   let top = 0;
   let viewHeight = scroller.clientHeight;
 
@@ -104,7 +110,7 @@ export function createSourceReveal(
   };
   /** Scrolls the tail to `line`; past the end (`count`) it shows the last line. */
   const follow = (line: number) => {
-    if (!following) return;
+    if (!following || !enabled) return;
     const margin = viewHeight > 200 ? 2 : 0;
     const target =
       padding +
@@ -156,6 +162,9 @@ export function createSourceReveal(
       following = true;
       top = 0;
       scroller.scrollTop = 0;
+    },
+    setFollow(value) {
+      enabled = value;
     },
     dispose() {
       resize.disconnect();

@@ -120,7 +120,9 @@ A compact status label, such as "Ready" or "Needs review".
 **Usage**
 
 ```dil
-<badge color="warning"><icon name="alert-triangle" size="xs"/> Needs review</badge>
+<badge color="warning">
+  <icon name="alert-triangle" size="xs"/> Needs review
+</badge>
 ```
 
 **Attributes**
@@ -142,7 +144,9 @@ A small decorative symbol next to text.
 **Usage**
 
 ```dil
-<button onClick={() => GenUI.copy("Review complete")}><icon name="copy" size="xs"/> Copy review</button>
+<button onClick={() => GenUI.copy("Review complete")}>
+  <icon name="copy" size="xs"/> Copy review
+</button>
 ```
 
 **Attributes**
@@ -152,9 +156,20 @@ A small decorative symbol next to text.
 OpenDIL supports 21 icon names. An unknown name falls back to `circle` without an error, so check names against the list. Sizes are `xs` (13 px), the default (17 px), and `lg` (22 px). This example from the examples catalog shows every supported name:
 
 ```dil
-{@body const names = ["chart-no-axes-combined","circle-check","check-circle-2","circle","wallet","trending-up","users","rotate-ccw","copy","sliders-horizontal","ellipsis","sparkles","mouse-pointer-click","x","git-merge","package-check","shield-check","settings-2","info","code-2","alert-triangle"]}
+{@body const names = [
+  "chart-no-axes-combined", "circle-check", "check-circle-2", "circle",
+  "wallet", "trending-up", "users", "rotate-ccw", "copy",
+  "sliders-horizontal", "ellipsis", "sparkles", "mouse-pointer-click", "x",
+  "git-merge", "package-check", "shield-check", "settings-2", "info",
+  "code-2", "alert-triangle"
+]}
 <grid columns={2} gap={3}>
-  {#each names as name}<row gap={2} align="center"><icon name={name} size="lg"/><text>{name}</text></row>{/each}
+  {#each names as name}
+    <row gap={2} align="center">
+      <icon name={name} size="lg"/>
+      <text>{name}</text>
+    </row>
+  {/each}
 </grid>
 ```
 

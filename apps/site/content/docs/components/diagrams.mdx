@@ -15,7 +15,15 @@ A graph of labeled nodes and edges that the reader can pan, zoom, and select fro
 
 ```dil
 {@body const [selectedId,setSelectedId] = DIL.useState("api")}
-{@body const graph = {nodes:[{id:"api",label:"API",sub:"Entry",x:0,y:0},{id:"db",label:"Database",sub:"Storage",x:250,y:0}],edges:[{id:"api-db",source:"api",target:"db",label:"reads"}]}}
+{@body const graph = {
+  nodes: [
+    { id: "api", label: "API", sub: "Entry", x: 0, y: 0 },
+    { id: "db", label: "Database", sub: "Storage", x: 250, y: 0 }
+  ],
+  edges: [
+    { id: "api-db", source: "api", target: "db", label: "reads" }
+  ]
+}}
 <NodeGraph content={graph} selectedId={selectedId} onSelect={setSelectedId}/>
 <text>Selected service: {selectedId}</text>
 ```
@@ -45,9 +53,22 @@ The graph is 320 px tall and has built-in pan and zoom controls. The mouse wheel
 
 ```dil
 {@body const [selectedId,setSelectedId] = DIL.useState("api")}
-{@body const graph = {nodes:[{id:"api",label:"API",sub:"Entry"},{id:"db",label:"Database",sub:"Storage"}],edges:[{id:"api-db",source:"api",target:"db",label:"reads"}]}}
+{@body const graph = {
+  nodes: [
+    { id: "api", label: "API", sub: "Entry" },
+    { id: "db", label: "Database", sub: "Storage" }
+  ],
+  edges: [
+    { id: "api-db", source: "api", target: "db", label: "reads" }
+  ]
+}}
 <NodeGraph content={graph} selectedId={selectedId} onSelect={setSelectedId}/>
-<segmented-control aria-label="Selected service" value={selectedId} onChange={setSelectedId} options={graph.nodes.map(node => ({value:node.id,label:node.label}))}/>
+<segmented-control
+  aria-label="Selected service"
+  value={selectedId}
+  onChange={setSelectedId}
+  options={graph.nodes.map(node => ({ value: node.id, label: node.label }))}
+/>
 ```
 
 **Styling:** `classNames` does not apply to `NodeGraph`.
@@ -113,7 +134,10 @@ import { exportSvg, rasterizeSvg } from "@snackbit/opendil/lib";
 
 async function download(diagram: DilDiagram) {
   const svg = exportSvg(diagram.svg); // image/svg+xml Blob
-  const png = await rasterizeSvg(diagram.svg, { scale: 2, background: "white" });
+  const png = await rasterizeSvg(diagram.svg, {
+    scale: 2,
+    background: "white",
+  });
   return [svg, png];
 }
 ```

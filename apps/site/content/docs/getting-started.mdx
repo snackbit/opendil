@@ -133,9 +133,15 @@ export const pricing = `{@body const [seats, setSeats] = DIL.useState(8)}
     Annual billing · save 20%
   </checkbox>
   <divider />
-  <title size="2xl">€{(seats * 29 * (annual ? 0.8 : 1)).toFixed(2)} / month</title>
-  <caption>{seats} seats · €29 per seat{annual ? " · annual discount applied" : ""}</caption>
-  <button onClick={() => GenUI.copy(JSON.stringify({ seats, annual }))}>Copy configuration</button>
+  <title size="2xl">
+    €{(seats * 29 * (annual ? 0.8 : 1)).toFixed(2)} / month
+  </title>
+  <caption>
+    {seats} seats · €29 per seat{annual ? " · annual discount applied" : ""}
+  </caption>
+  <button onClick={() => GenUI.copy(JSON.stringify({ seats, annual }))}>
+    Copy configuration
+  </button>
 </box>`;
 ```
 

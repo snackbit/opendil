@@ -4,9 +4,11 @@ export const deployment = `{@body const [region, setRegion] = DIL.useState("eu")
 <box border radius="xl" padding={5} gap={4}>
   <row align="center" justify="between">
     <title size="xl">Ship something good.</title>
-    <badge color={deployed ? "success" : "secondary"}>{deployed ? "Deployed" : "Ready"}</badge>
+    <badge color={deployed ? "success" : "secondary"}>
+      {deployed ? "Deployed" : "Ready"}
+    </badge>
   </row>
-  <caption>Your next deployment, configured in a few lines of DIL.</caption>
+  <caption>Your next deployment, configured in one DIL document.</caption>
   <divider />
   <label>Region</label>
   <segmented-control
@@ -37,13 +39,17 @@ export const deployment = `{@body const [region, setRegion] = DIL.useState("eu")
   >
     <caption>Estimated monthly cost</caption>
     <title size="2xl">€{(replicas * 24).toFixed(2)}</title>
-    <caption>{replicas} replicas · {region === "eu"
-      ? "Frankfurt"
-      : region === "us"
-        ? "Virginia"
-        : "Singapore"}</caption>
+    <caption>
+      {replicas} replicas · {region === "eu"
+        ? "Frankfurt"
+        : region === "us"
+          ? "Virginia"
+          : "Singapore"}
+    </caption>
   </box>
-  <button block onClick={() => setDeployed(true)}>{deployed ? "Deployment created" : "Deploy application"}</button>
+  <button block onClick={() => setDeployed(true)}>
+    {deployed ? "Deployment created" : "Deploy application"}
+  </button>
 </box>`;
 export const pricing = `{@body const [seats, setSeats] = DIL.useState(8)}
 {@body const [annual, setAnnual] = DIL.useState(true)}
@@ -64,9 +70,15 @@ export const pricing = `{@body const [seats, setSeats] = DIL.useState(8)}
     Annual billing · save 20%
   </checkbox>
   <divider />
-  <title size="2xl">€{(seats * 29 * (annual ? 0.8 : 1)).toFixed(2)} / month</title>
-  <caption>{seats} seats · €29 per seat{annual ? " · annual discount applied" : ""}</caption>
-  <button onClick={() => GenUI.copy(JSON.stringify({ seats, annual }))}>Copy configuration</button>
+  <title size="2xl">
+    €{(seats * 29 * (annual ? 0.8 : 1)).toFixed(2)} / month
+  </title>
+  <caption>
+    {seats} seats · €29 per seat{annual ? " · annual discount applied" : ""}
+  </caption>
+  <button onClick={() => GenUI.copy(JSON.stringify({ seats, annual }))}>
+    Copy configuration
+  </button>
 </box>`;
 export const form = `{@body const [name, setName] = DIL.useState("Ada")}
 {@body const [notifications, setNotifications] = DIL.useState(true)}
@@ -78,7 +90,11 @@ export const form = `{@body const [name, setName] = DIL.useState("Ada")}
     value={name}
     onChange={setName}
   />
-  <checkbox checked={notifications} onChange={setNotifications} lineThrough={false}>
+  <checkbox
+    checked={notifications}
+    onChange={setNotifications}
+    lineThrough={false}
+  >
     Send me release updates
   </checkbox>
   <box
@@ -88,7 +104,9 @@ export const form = `{@body const [name, setName] = DIL.useState("Ada")}
     gap={2}
   >
     <title>Welcome, {name || "friend"}.</title>
-    <text color="secondary">Release updates are {notifications ? "on" : "off"}.</text>
+    <text color="secondary">
+      Release updates are {notifications ? "on" : "off"}.
+    </text>
   </box>
 </box>`;
 export const tabs = `{@body const [tab, setTab] = DIL.useState("activity")}

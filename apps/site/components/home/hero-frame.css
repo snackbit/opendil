@@ -156,6 +156,10 @@
 /* Wheeling past either pane's end scrolls the page: the frame fills most of the first viewport. */
 .od-hero-stage .od-hero-workbench .od-hero-output {
   overscroll-behavior: auto;
+  /* The first chart series takes the site accent instead of the stock blue. The renderer reads
+     --dil-chart-1 (docs/theming.mdx); it inherits into the host and Shadow DOM modes, not into
+     the isolated frame. */
+  --dil-chart-1: var(--od-accent);
 }
 /* The slider keeps its accessible name; the visible label gives way to the caption. */
 .od-hero-stage .od-hero-workbench .od-demo-speed-label {

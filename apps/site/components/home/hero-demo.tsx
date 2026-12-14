@@ -231,6 +231,7 @@ function StreamingExample({
             runs={runs}
             received={received}
             run={run}
+            follow={options.autoScroll}
           />
         </TouchUnlock>
       }

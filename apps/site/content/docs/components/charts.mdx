@@ -14,14 +14,33 @@ One component draws four chart types: line, bar, scatter, and pie.
 **Usage**
 
 ```dil
-<Chart content={{chartType:"line",data:[{month:"Jan",actual:10,plan:12},{month:"Feb",actual:15,plan:14}],xKey:"month",series:[{dataKey:"actual",label:"Actual"},{dataKey:"plan",label:"Plan"}]}}/>
+<Chart content={{
+  chartType: "line",
+  data: [
+    { month: "Jan", actual: 10, plan: 12 },
+    { month: "Feb", actual: 15, plan: 14 }
+  ],
+  xKey: "month",
+  series: [
+    { dataKey: "actual", label: "Actual" },
+    { dataKey: "plan", label: "Plan" }
+  ]
+}} />
 <caption>Synthetic units. Actual rises from 10 to 15.</caption>
 ```
 
 A pie chart uses a different content shape:
 
 ```dil
-<Chart content={{chartType:"pie",data:[{name:"Alpha",amount:30},{name:"Beta",amount:70}],nameKey:"name",valueKey:"amount"}}/>
+<Chart content={{
+  chartType: "pie",
+  data: [
+    { name: "Alpha", amount: 30 },
+    { name: "Beta", amount: 70 }
+  ],
+  nameKey: "name",
+  valueKey: "amount"
+}} />
 <caption>Synthetic shares: Alpha 30%, Beta 70%.</caption>
 ```
 

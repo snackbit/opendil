@@ -208,6 +208,18 @@ it("featured examples cover four token sizes with readable lines and real contro
     expect(widest, example.id).toBeLessThanOrEqual(55);
   });
 });
+it("catalog examples are formatted source no wider than 80 columns", () => {
+  const widest = (source: string) =>
+    Math.max(...source.split("\n").map((line) => line.length));
+  for (const example of examples)
+    expect(widest(exampleSource(example.id)), example.id).toBeLessThanOrEqual(
+      80,
+    );
+  expect(
+    widest(customComponentSource()),
+    "custom-components.tsx",
+  ).toBeLessThanOrEqual(80);
+});
 it("catalog examples contain complete DIL and have stable link identities", () => {
   expect(new Set(examples.map((example) => example.id)).size).toBe(
     examples.length,

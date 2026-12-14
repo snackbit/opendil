@@ -1,16 +1,22 @@
 export const isolationSource = `# Isolation checks
-The resource tests intentionally stop this message. Restart the demo to run another test; the independent message stays usable.
+The resource tests intentionally stop this message.
+Restart the demo to run another test; the independent message stays usable.
 {@body const [flood, setFlood] = DIL.useState(false)}
 {@body const floodItems = Array(1000).fill(1)}
 
 <text>
-  DOM access: {typeof document === "undefined" ? "Blocked" : "Unexpectedly available"}
+  DOM access: {typeof document === "undefined"
+    ? "Blocked"
+    : "Unexpectedly available"}
 </text>
 <text>
-  Network access: {typeof fetch === "undefined" ? "Blocked" : "Unexpectedly available"}
+  Network access: {typeof fetch === "undefined"
+    ? "Blocked"
+    : "Unexpectedly available"}
 </text>
 <text>
-  Host global access: {({}).constructor.constructor("return typeof window")() === "undefined"
+  Host global access: {({}).constructor.constructor("return typeof window")()
+    === "undefined"
     ? "Blocked"
     : "Unexpectedly available"}
 </text>

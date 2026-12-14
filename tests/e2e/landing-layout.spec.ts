@@ -3,8 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 /*
  * The landing hero's first-viewport layout and its small interactions: the demo frame fits the
  * first screen, the page does not shift while the demo arrives, the install disclosure works by
- * keyboard and without JavaScript, the output follows the stream and rests at its top, and the phone toolbar keeps its
- * accessible names. Selectors come from components/home (hero.tsx, install-pill.tsx,
+ * keyboard and without JavaScript, both panes follow the stream only while following is on, the
+ * output rests at its top, a resumed stream continues where it paused, and the phone toolbar keeps
+ * its accessible names. Selectors come from components/home (hero.tsx, install-pill.tsx,
  * hero-preview.tsx) and the shared workbench (streaming-workbench.tsx).
  */
 
@@ -145,34 +146,112 @@ test("the landing output follows the first stream and rests at its top", async (
     .toBe(0);
 });
 
-test("the landing output returns to its top when the stream rests", async ({
+test("both landing panes follow the stream only while following is on, and the output rests at its top", async ({
   page,
 }) => {
   await page.goto("./");
   await liveDemo(page);
-  // service-console is long enough for the output to follow its tail. At about 200 tok/s (ten
-  // steps per PageUp from 60) it outgrows the pane after a few seconds and streams for about ten.
+  // Demo settings belong to one example, so switch first and hold the stream at 1 tok/s while
+  // following is switched off.
   const rate = page.getByRole("slider", {
     name: "Animation speed",
     exact: true,
   });
-  for (let step = 0; step < 17; step++) await rate.press("PageUp");
+  await rate.press("Home");
   await page
     .getByRole("combobox", { name: "Demo example", exact: true })
     .click();
   await page.getByRole("option", { name: /service-console\.dil/ }).click();
+  const settings = page.getByRole("button", {
+    name: "Demo settings",
+    exact: true,
+  });
+  const followSetting = page.getByRole("checkbox", {
+    name: "Follow streaming content",
+  });
+  await settings.click();
+  await followSetting.uncheck();
+  // service-console streams for about ten seconds at 200 tok/s and outgrows both panes early.
+  const tokens = page.getByRole("spinbutton", { name: "Tokens per second" });
+  await tokens.fill("200");
+  await tokens.press("Tab");
+  await page.keyboard.press("Escape");
   const output = page.getByLabel("Streaming preview", { exact: true });
-  await expect
-    .poll(() => output.evaluate((element) => element.scrollTop))
-    .toBeGreaterThan(0);
+  const source = page.locator(".od-hero-workbench .od-source-view");
+  const scrollTop = (pane: typeof output) =>
+    pane.evaluate((element) => element.scrollTop);
+  const overflow = (pane: typeof output) =>
+    pane.evaluate((element) => element.scrollHeight - element.clientHeight);
+  // Without following, neither pane moves while the stream outgrows them.
+  await expect.poll(() => overflow(output)).toBeGreaterThan(0);
+  expect(await overflow(source)).toBeGreaterThan(0);
+  expect(await scrollTop(source)).toBe(0);
+  expect(await scrollTop(output)).toBe(0);
+  // Switched back on mid-stream, both follow again.
+  await settings.click();
+  await followSetting.check();
+  await page.keyboard.press("Escape");
+  await expect.poll(() => scrollTop(source)).toBeGreaterThan(0);
+  await expect.poll(() => scrollTop(output)).toBeGreaterThan(0);
   // Finish the rest quickly at the fastest rate, so the stream comes to rest by itself.
   await rate.press("End");
   await expect(
     page.getByRole("button", { name: "Reset", exact: true }),
   ).toBeVisible({ timeout: 30000 });
-  await expect
-    .poll(() => output.evaluate((element) => element.scrollTop))
-    .toBe(0);
+  await expect.poll(() => scrollTop(output)).toBe(0);
+});
+
+test("a resumed landing stream continues where it paused, and both end states match", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await liveDemo(page);
+  const progress = page.getByRole("progressbar", {
+    name: "Demo source received",
+  });
+  const received = async () =>
+    Number(await progress.getAttribute("aria-valuenow"));
+  // The picker's options carry each example's token count.
+  await page
+    .getByRole("combobox", { name: "Demo example", exact: true })
+    .click();
+  const option = await page
+    .getByRole("option", { selected: true })
+    .textContent();
+  await page.keyboard.press("Escape");
+  const tokens = Number(
+    /([\d,]+) tok/.exec(option ?? "")?.[1]?.replace(/,/g, ""),
+  );
+  const pause = page.getByRole("button", { name: "Pause", exact: true });
+  const resume = page.getByRole("button", { name: "Resume", exact: true });
+  await expect.poll(received).toBeGreaterThanOrEqual(10);
+  await pause.click();
+  const paused = await received();
+  await page.waitForTimeout(1500);
+  expect(await received()).toBe(paused);
+  const resumedAt = Date.now();
+  await resume.click();
+  // Give the stream a few frames, then allow only the share 60 tok/s delivers since Resume (plus
+  // rounding); crediting the pause would add 1.5s worth at once.
+  await page.waitForTimeout(250);
+  const resumed = await received();
+  const allowed = ((((Date.now() - resumedAt) / 1000) * 60) / tokens) * 100 + 1;
+  expect(resumed).toBeGreaterThan(paused);
+  expect(resumed - paused).toBeLessThanOrEqual(allowed);
+  // Finished by Finish or by itself, the stream shows the same disabled Pause.
+  await page.getByRole("button", { name: "Finish", exact: true }).click();
+  await expect(pause).toBeDisabled();
+  await expect(resume).toHaveCount(0);
+  await page
+    .getByRole("slider", { name: "Animation speed", exact: true })
+    .press("End");
+  await page.getByRole("button", { name: "Replay", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Reset", exact: true }),
+  ).toBeVisible();
+  expect(await received()).toBe(100);
+  await expect(pause).toBeDisabled();
+  await expect(resume).toHaveCount(0);
 });
 
 test("the landing page never loads the Monaco editor", async ({ page }) => {

@@ -12,13 +12,21 @@ export interface SourceViewProps {
   received: number;
   /** The replay counter: a new run scrolls back to the top and follows the tail again. */
   run: number;
+  /** Follows the stream's tail ("Follow streaming content" in Demo settings). */
+  follow: boolean;
 }
 
 /**
  * The landing demo's read-only source: a static highlighted view in a native scroller, revealed
  * by stream offset. It replaces Monaco on the landing page; the playground and docs keep it.
  */
-export function SourceView({ source, runs, received, run }: SourceViewProps) {
+export function SourceView({
+  source,
+  runs,
+  received,
+  run,
+  follow,
+}: SourceViewProps) {
   const lines = useMemo(() => sourceLines(source, runs), [source, runs]);
   const scroller = useRef<HTMLDivElement>(null);
   const code = useRef<HTMLElement>(null);
@@ -36,6 +44,9 @@ export function SourceView({ source, runs, received, run }: SourceViewProps) {
       controller.dispose();
     };
   }, [lines]);
+  useEffect(() => {
+    reveal.current?.setFollow(follow);
+  }, [follow, lines]);
   useEffect(() => {
     reveal.current?.resume();
   }, [run, lines]);

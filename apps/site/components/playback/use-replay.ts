@@ -9,6 +9,20 @@ import { DEMO_TOKEN_RATE } from "./defaults";
 /** A worker that iOS kills silently never answers; replay then paces by approximate tokens. */
 const WORKER_TIMEOUT_MS = 5000;
 /**
+ * Applies a pause, resume or rate change to the clock. Time since its last reading counts, at the
+ * old rate, only if the stream was flowing until now (running in a visible tab); otherwise the
+ * clock restarts from `now`, so time spent paused or hidden never turns into tokens.
+ */
+export function retimeClock(
+  clock: ReplayClock,
+  now: number,
+  rate: number,
+  wasFlowing: boolean,
+) {
+  if (!wasFlowing) clock.rebase(now);
+  clock.setRate(now, rate);
+}
+/**
  * Replays `source` token by token. `knownOffsets` (exact offsets computed ahead of time)
  * skip the tokenizer worker; otherwise the worker prepares them on the first replay.
  */
@@ -31,6 +45,7 @@ export function useReplay(
   const cache = useRef<{ source: string; offsets: Uint32Array } | null>(null);
   const worker = useRef<Worker | null>(null);
   const clock = useRef<ReplayClock | null>(null);
+  const wasRunning = useRef(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const complete = offset >= source.length;
   const cancel = useCallback(() => {
@@ -125,9 +140,14 @@ export function useReplay(
   const pause = useCallback(() => setRunning((value) => !value), []);
   useEffect(() => cancel, [cancel]);
   useEffect(() => {
-    const now = performance.now();
-    if (!running || document.hidden) clock.current?.rebase(now);
-    clock.current?.setRate(now, tokensPerSecond);
+    if (clock.current)
+      retimeClock(
+        clock.current,
+        performance.now(),
+        tokensPerSecond,
+        wasRunning.current && !document.hidden,
+      );
+    wasRunning.current = running;
   }, [tokensPerSecond, running]);
   useEffect(() => {
     if (!running || complete) return;

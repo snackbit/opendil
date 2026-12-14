@@ -44,8 +44,14 @@ The wrapper that turns one button into the opener.
 
 ```dil
 <popover>
-  <popover-trigger><button aria-label="Review details" variant="ghost"><icon name="info"/></button></popover-trigger>
-  <popover-content><caption>No additional action required.</caption></popover-content>
+  <popover-trigger>
+    <button aria-label="Review details" variant="ghost">
+      <icon name="info"/>
+    </button>
+  </popover-trigger>
+  <popover-content>
+    <caption>No additional action required.</caption>
+  </popover-content>
 </popover>
 ```
 
@@ -70,15 +76,25 @@ The panel that opens next to the trigger.
 ```dil
 {@body const [showNotes,setShowNotes] = DIL.useState(true)}
 <popover>
-  <popover-trigger><button variant="outline">Display options</button></popover-trigger>
+  <popover-trigger>
+    <button variant="outline">Display options</button>
+  </popover-trigger>
   <popover-content side="top" align="end">
     <box gap={2}>
-      <checkbox checked={showNotes} onChange={setShowNotes} lineThrough={false}>Show notes</checkbox>
+      <checkbox
+        checked={showNotes}
+        onChange={setShowNotes}
+        lineThrough={false}
+      >
+        Show notes
+      </checkbox>
       <caption>Selection: {showNotes ? "shown" : "hidden"}</caption>
     </box>
   </popover-content>
 </popover>
-{#if showNotes}<text>Review notes are visible.</text>{/if}
+{#if showNotes}
+  <text>Review notes are visible.</text>
+{/if}
 ```
 
 **Attributes**

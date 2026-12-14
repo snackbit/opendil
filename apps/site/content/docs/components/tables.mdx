@@ -20,8 +20,14 @@ The container for rows.
 
 ```dil
 <table>
-  <table-row><table-cell><text weight="medium">Name</text></table-cell><table-cell><text weight="medium">Units</text></table-cell></table-row>
-  <table-row><table-cell>Alpha</table-cell><table-cell>12</table-cell></table-row>
+  <table-row>
+    <table-cell><text weight="medium">Name</text></table-cell>
+    <table-cell><text weight="medium">Units</text></table-cell>
+  </table-row>
+  <table-row>
+    <table-cell>Alpha</table-cell>
+    <table-cell>12</table-cell>
+  </table-row>
 </table>
 ```
 
@@ -44,9 +50,17 @@ One row of cells.
 **Usage**
 
 ```dil
-{@body const records = [{id:"a",name:"Alpha",amount:12},{id:"b",name:"Beta",amount:18}]}
+{@body const records = [
+  { id: "a", name: "Alpha", amount: 12 },
+  { id: "b", name: "Beta", amount: 18 }
+]}
 <table>
-  {#each records as item}<table-row><table-cell>{item.name}</table-cell><table-cell>{item.amount}</table-cell></table-row>{/each}
+  {#each records as item}
+    <table-row>
+      <table-cell>{item.name}</table-cell>
+      <table-cell>{item.amount}</table-cell>
+    </table-row>
+  {/each}
 </table>
 ```
 
@@ -54,10 +68,24 @@ A condition can add or remove a row:
 
 ```dil
 {@body const [showExtra,setShowExtra] = DIL.useState(false)}
-<checkbox checked={showExtra} onChange={setShowExtra} lineThrough={false}>Show extra row</checkbox>
+<checkbox
+  checked={showExtra}
+  onChange={setShowExtra}
+  lineThrough={false}
+>
+  Show extra row
+</checkbox>
 <table>
-  <table-row><table-cell>Alpha</table-cell><table-cell>12</table-cell></table-row>
-  {#if showExtra}<table-row><table-cell>Beta</table-cell><table-cell>18</table-cell></table-row>{/if}
+  <table-row>
+    <table-cell>Alpha</table-cell>
+    <table-cell>12</table-cell>
+  </table-row>
+  {#if showExtra}
+    <table-row>
+      <table-cell>Beta</table-cell>
+      <table-cell>18</table-cell>
+    </table-row>
+  {/if}
 </table>
 ```
 
@@ -82,7 +110,12 @@ One cell. It can hold any content.
 ```dil
 <table>
   <table-row>
-    <table-cell padding={3}><row gap={2} align="center"><icon name="package-check"/><text>Alpha</text></row></table-cell>
+    <table-cell padding={3}>
+      <row gap={2} align="center">
+        <icon name="package-check"/>
+        <text>Alpha</text>
+      </row>
+    </table-cell>
     <table-cell><badge color="success">Ready</badge></table-cell>
   </table-row>
 </table>

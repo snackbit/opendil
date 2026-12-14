@@ -20,7 +20,9 @@ export const chart = `<box gap={4}>
   </box>
   <box border radius="xl" padding={4} gap={3}>
     <title>API latency today</title>
-    <caption>Median (p50) and tail (p95) response time in ms, every four hours</caption>
+    <caption>
+      Median (p50) and tail (p95) response time in ms, every four hours
+    </caption>
     <Chart content={{
       chartType: "line",
       xKey: "hour",
@@ -40,7 +42,9 @@ export const chart = `<box gap={4}>
   </box>
   <box border radius="xl" padding={4} gap={3}>
     <title>Page weight and load time</title>
-    <caption>One point per route: transfer size in KB against p75 load time in ms</caption>
+    <caption>
+      One point per route: transfer size in KB against p75 load time in ms
+    </caption>
     <Chart content={{
       chartType: "scatter",
       xKey: "kb",
@@ -146,7 +150,11 @@ export const table = `{@body const services = [
       <table-cell>{service.name}</table-cell>
       <table-cell>{service.latency}</table-cell>
       <table-cell>
-        <badge color={service.status === "Healthy" ? "success" : "warning"}>{service.status}</badge>
+        <badge
+          color={service.status === "Healthy" ? "success" : "warning"}
+        >
+          {service.status}
+        </badge>
       </table-cell>
     </table-row>
     {/each}
@@ -166,7 +174,9 @@ export const overlays = `<box padding={4} gap={4}>
     </popover-content>
   </popover>
 </box>`;
-export const mermaid = `<Mermaid source={"flowchart LR\\n A[Source] --> B[Parser]\\n B --> C[Interactive UI]"} />`;
+export const mermaid = `<Mermaid
+  source={"flowchart LR\\n A[Source] --> B[Parser]\\n B --> C[Interactive UI]"}
+/>`;
 export const vector = `<svg viewBox="0 0 400 160" width="100%">
   <rect x="12" y="30" width="120" height="80" rx="12" fill="#F0EEFF" />
   <text x="30" y="75" fill="#252838">Source</text>

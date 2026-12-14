@@ -291,8 +291,14 @@ const markdownComponents: DilMarkdownComponents = {
       <span>{children}</span>
     ),
   code: ({ language, source, Default, ...rest }) =>
-    language === "chart" ? <MyChart json={source} /> : <Default language={language} source={source} {...rest} />,
-  heading: ({ level, children }) => <MyHeading level={level}>{children}</MyHeading>,
+    language === "chart" ? (
+      <MyChart json={source} />
+    ) : (
+      <Default language={language} source={source} {...rest} />
+    ),
+  heading: ({ level, children }) => (
+    <MyHeading level={level}>{children}</MyHeading>
+  ),
 };
 ```
 

@@ -160,6 +160,28 @@ test("each header section link runs one route transition with an exit and an ent
   }
 });
 
+test("the brand mark runs the route transition home, and none on the home page", async ({
+  page,
+  baseURL,
+}) => {
+  const brand = page
+    .locator(".od-site-header")
+    .getByRole("link", { name: "OpenDIL home" });
+  await open(page, "docs/getting-started/");
+  await clearRecorded(page);
+  await brand.click();
+  await expect(page).toHaveURL(at(baseURL, "/"));
+  const entries = await startedTransitions(page);
+  expect(entries).toHaveLength(1);
+  expect(entries[0]?.types).toContain("od-route");
+
+  await settle(page);
+  await clearRecorded(page);
+  await brand.click();
+  await page.waitForTimeout(500);
+  expect(await recorded(page), "brand on the home page").toEqual([]);
+});
+
 test("links without the route type and back/forward navigate without animating", async ({
   page,
   baseURL,

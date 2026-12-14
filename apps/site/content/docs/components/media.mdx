@@ -40,8 +40,18 @@ A horizontal set of slides with previous and next buttons.
 
 ```dil
 <carousel>
-  <carousel-item><box border padding={4}><title>Alpha</title><text>First option.</text></box></carousel-item>
-  <carousel-item><box border padding={4}><title>Beta</title><text>Second option.</text></box></carousel-item>
+  <carousel-item>
+    <box border padding={4}>
+      <title>Alpha</title>
+      <text>First option.</text>
+    </box>
+  </carousel-item>
+  <carousel-item>
+    <box border padding={4}>
+      <title>Beta</title>
+      <text>Second option.</text>
+    </box>
+  </carousel-item>
 </carousel>
 ```
 
@@ -66,7 +76,13 @@ One slide in a carousel.
 ```dil
 {@body const cards = [{id:"a",title:"Alpha"},{id:"b",title:"Beta"}]}
 <carousel>
-  {#each cards as card}<carousel-item><box border padding={4}><title>{card.title}</title></box></carousel-item>{/each}
+  {#each cards as card}
+    <carousel-item>
+      <box border padding={4}>
+        <title>{card.title}</title>
+      </box>
+    </carousel-item>
+  {/each}
 </carousel>
 ```
 

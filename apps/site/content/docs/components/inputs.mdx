@@ -28,7 +28,12 @@ A single-line text field.
 
 ```dil
 {@body const [name,setName] = DIL.useState("")}
-<input aria-label="Display name" placeholder="Your name" value={name} onChange={setName}/>
+<input
+  aria-label="Display name"
+  placeholder="Your name"
+  value={name}
+  onChange={setName}
+/>
 <text>Hello, {name.trim() || "reader"}.</text>
 ```
 
@@ -52,7 +57,15 @@ A single number in a range.
 
 ```dil
 {@body const [level,setLevel] = DIL.useState(40)}
-<slider aria-label="Level" min={0} max={100} step={5} value={level} onChange={setLevel} marks={[{label:"Low"},{label:"High"}]}/>
+<slider
+  aria-label="Level"
+  min={0}
+  max={100}
+  step={5}
+  value={level}
+  onChange={setLevel}
+  marks={[{ label: "Low" }, { label: "High" }]}
+/>
 <text tabularNums>Level: {level}%</text>
 ```
 
@@ -104,8 +117,14 @@ One choice among a few visible options.
 
 ```dil
 {@body const [billing,setBilling] = DIL.useState("monthly")}
-<radio-group aria-label="Billing" value={billing} onChange={setBilling} direction="row">
-  <radio value="monthly">Monthly</radio><radio value="annual">Annual</radio>
+<radio-group
+  aria-label="Billing"
+  value={billing}
+  onChange={setBilling}
+  direction="row"
+>
+  <radio value="monthly">Monthly</radio>
+  <radio value="annual">Annual</radio>
 </radio-group>
 <text>Billing: {billing}</text>
 ```
@@ -131,10 +150,15 @@ One option inside a `radio-group`.
 **Usage**
 
 ```dil
-{@body const choices = [{id:"small",label:"Small"},{id:"large",label:"Large"}]}
+{@body const choices = [
+  { id: "small", label: "Small" },
+  { id: "large", label: "Large" }
+]}
 {@body const [size,setSize] = DIL.useState("small")}
 <radio-group aria-label="Size" value={size} onChange={setSize}>
-  {#each choices as choice}<radio value={choice.id}>{choice.label}</radio>{/each}
+  {#each choices as choice}
+    <radio value={choice.id}>{choice.label}</radio>
+  {/each}
 </radio-group>
 <caption>Selected: {size}</caption>
 ```
@@ -160,9 +184,21 @@ DIL has no `select`, `textarea`, `type`, `required`, `pattern`, or form submit. 
 {@body const valid = name.trim().length >= 2 && name.trim().length <= 80}
 <box gap={3} maxWidth={420}>
   <label>Name</label>
-  <input aria-label="Name" value={name} onChange={setName} placeholder="At least two characters"/>
-  {#if !valid}<caption color="danger">Enter a name between 2 and 80 characters.</caption>{/if}
-  <button disabled={!valid} onClick={() => { if (valid) GenUI.copy(name.trim()); }}>Copy name</button>
+  <input
+    aria-label="Name"
+    value={name}
+    onChange={setName}
+    placeholder="At least two characters"
+  />
+  {#if !valid}
+    <caption color="danger">Enter a name between 2 and 80 characters.</caption>
+  {/if}
+  <button
+    disabled={!valid}
+    onClick={() => { if (valid) GenUI.copy(name.trim()); }}
+  >
+    Copy name
+  </button>
 </box>
 ```
 

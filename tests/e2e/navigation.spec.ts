@@ -152,6 +152,37 @@ test("sidebar links, groups and table-of-contents anchors stay client-side", asy
   expect(problems).toEqual([]);
 });
 
+test("the docs header fits the viewport between the phone and tablet layouts", async ({
+  page,
+}) => {
+  await open(page, "docs/getting-started/");
+  // The header overflowed between 640 and 768 px once: check both ends and the range between.
+  for (const width of [640, 660, 700, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const header = document.querySelector(".od-site-header")!;
+      const rights = [header, ...header.querySelectorAll("*")]
+        .filter((element) => element.checkVisibility())
+        .map((element) => element.getBoundingClientRect().right);
+      return {
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+        headerRight: Math.max(...rights),
+        viewport: document.documentElement.clientWidth,
+      };
+    });
+    expect(
+      layout.overflow,
+      `horizontal overflow at ${width} px`,
+    ).toBeLessThanOrEqual(0);
+    expect(
+      layout.headerRight,
+      `header right edge at ${width} px`,
+    ).toBeLessThanOrEqual(layout.viewport);
+  }
+});
+
 /** Every docs page, the landing page, and playgrounds including the iframe-isolation example. */
 const routes = [
   "./",
