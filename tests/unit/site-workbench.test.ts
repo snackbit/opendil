@@ -105,8 +105,8 @@ it("bounds upcoming-source offsets using UTF-16 positions", () => {
 it("chooses readable primary text for dark, light, and midtone inputs", () => {
   expect(primaryForeground("#202020")).toBe("#ffffff");
   expect(primaryForeground("#000000")).toBe("#ffffff");
-  expect(primaryForeground("#ffffff")).toBe("#12141c");
-  expect(primaryForeground("#a7f3d0")).toBe("#12141c");
+  expect(primaryForeground("#ffffff")).toBe("#07080b");
+  expect(primaryForeground("#a7f3d0")).toBe("#07080b");
   expect(primaryForeground("invalid")).toBe("#ffffff");
 });
 const base: IntegrationOptions = {

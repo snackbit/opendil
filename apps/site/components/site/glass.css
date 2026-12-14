@@ -1,0 +1,103 @@
+/*
+ * Glass material (DESIGN.md): translucent fill, backdrop blur, hairline and inset top highlight.
+ * Tokens live in tokens.css (--od-glass-*). Panes, popovers over panes, the sidebar, the body and
+ * generated output stay opaque.
+ *
+ * - .od-glass: blur on the element itself. Use it for the header and leaf popovers. The element
+ *   becomes a backdrop root, so glass nested inside it would only blur the element's own content.
+ * - .od-glass-layer: blur on a ::before layer, for glass that contains other glass. Do not give
+ *   the element a view-transition-name: Chromium then drops the ::before blur.
+ * - .od-glass-edge: hairline, top highlight and a faint fill, no blur. Combine it with an opaque
+ *   background-color (menus, buttons, cards) or with .od-glass for a floating glass surface; the
+ *   fill is a background-image, so it layers over either.
+ *
+ * Never fade, mask or filter an ancestor of a glass surface: that ancestor becomes the backdrop
+ * root and the blur stops reaching the page.
+ */
+
+/* The header's markup has no glass class, so it is listed here with the direct variant. */
+.od-glass,
+.od-site-header {
+  background-color: var(--od-glass-solid);
+}
+.od-glass-layer {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+}
+.od-glass-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--od-glass-solid);
+  pointer-events: none;
+}
+.od-glass-edge {
+  border: 1px solid var(--od-glass-border);
+  background-image: linear-gradient(
+    var(--od-glass-edge-fill),
+    var(--od-glass-edge-fill)
+  );
+  box-shadow: var(--od-glass-highlight);
+}
+
+/* Browsers without backdrop-filter keep the solid fill above. Keep the -webkit- pair for Safari. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .od-glass,
+  .od-site-header,
+  .od-glass-layer::before {
+    background-color: var(--od-glass-fill);
+    -webkit-backdrop-filter: var(--od-glass-filter);
+    backdrop-filter: var(--od-glass-filter);
+  }
+}
+
+/* People who ask for less transparency or more contrast get the solid fill and no blur. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .od-glass,
+  .od-site-header,
+  .od-glass-layer::before {
+    background-color: var(--od-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .od-glass-edge {
+    background-image: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .od-glass-edge {
+    border-color: var(--od-border-strong);
+  }
+}
+
+/*
+ * Forced colours drop box-shadow highlights and translucent fills, so glass falls back to system
+ * colours with real borders. The stream progress fill opts out of colour forcing; otherwise it
+ * would be painted Canvas and vanish.
+ */
+@media (forced-colors: active) {
+  .od-glass,
+  .od-site-header,
+  .od-glass-layer::before {
+    background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .od-glass-edge,
+  .od-menu {
+    border: 1px solid CanvasText;
+  }
+  .od-site-header {
+    border-bottom-color: CanvasText;
+  }
+  .od-stream-progress {
+    outline: 1px solid CanvasText;
+  }
+  .od-stream-progress > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

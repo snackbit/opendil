@@ -31,10 +31,10 @@ async function expectTheme(page: Page, theme: "light" | "dark") {
   await expect(root).toHaveAttribute("data-theme", theme);
   if (theme === "dark") await expect(root).toHaveClass(/\bdark\b/);
   else await expect(root).not.toHaveClass(/\bdark\b/);
-  // DESIGN.md canvas: #ffffff light, #12141c dark.
+  // DESIGN.md canvas: #fafafb light, #07080b dark.
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    theme === "dark" ? "rgb(18, 20, 28)" : "rgb(255, 255, 255)",
+    theme === "dark" ? "rgb(7, 8, 11)" : "rgb(250, 250, 251)",
   );
 }
 
@@ -148,11 +148,11 @@ test("the docs shell has a header search, 240px sidebar, fluid article, and outl
     const dark = theme === "dark";
     await expect(page.locator("#nd-sidebar")).toHaveCSS(
       "background-color",
-      dark ? "rgb(35, 39, 53)" : "rgb(246, 247, 249)",
+      dark ? "rgb(18, 20, 26)" : "rgb(241, 242, 245)",
     );
     await expect(page.locator('#nd-sidebar a[data-active="true"]')).toHaveCSS(
       "background-color",
-      dark ? "rgb(48, 42, 85)" : "rgb(240, 238, 255)",
+      dark ? "rgb(27, 24, 54)" : "rgb(235, 232, 255)",
     );
   };
   await docsColours("light");

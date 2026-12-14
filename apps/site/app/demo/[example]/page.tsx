@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import charts from "@/components/home/assets/charts.png";
+import { PageTransition } from "@/components/site/motion/page-transition";
 import { WorkbenchIsland } from "@/components/workbench/workbench-island";
 import { exampleById, exampleIds, isExampleId } from "@/lib/examples/catalog";
 import { pageSource } from "@/lib/examples/sources";
@@ -49,15 +50,17 @@ export default async function DemoPage(props: PageProps<"/demo/[example]">) {
   if (!isExampleId(example)) notFound();
   const { title, description } = exampleById(example);
   return (
-    <main className="flex-1">
-      <h1 className="sr-only">{title}</h1>
-      <p className="sr-only">{description}</p>
-      {/* A new example is a new workbench: drafts, replay and settings start from that example. */}
-      <WorkbenchIsland
-        key={example}
-        initialId={example}
-        source={pageSource(example)}
-      />
-    </main>
+    <PageTransition key={example}>
+      <main className="flex-1">
+        <h1 className="sr-only">{title}</h1>
+        <p className="sr-only">{description}</p>
+        {/* A new example is a new workbench: drafts, replay and settings start from that example. */}
+        <WorkbenchIsland
+          key={example}
+          initialId={example}
+          source={pageSource(example)}
+        />
+      </main>
+    </PageTransition>
   );
 }

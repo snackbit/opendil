@@ -10,7 +10,8 @@ export function primaryForeground(value: string) {
     linear(value.slice(1, 3)) * 0.2126 +
     linear(value.slice(3, 5)) * 0.7152 +
     linear(value.slice(5, 7)) * 0.0722;
-  return (luminance + 0.05) / 0.057 > 1.05 / (luminance + 0.05)
-    ? "#12141c"
+  // 0.0524 is the relative luminance of the dark ink (#07080b, the site's on-accent) plus 0.05.
+  return (luminance + 0.05) / 0.0524 > 1.05 / (luminance + 0.05)
+    ? "#07080b"
     : "#ffffff";
 }

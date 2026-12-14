@@ -36,7 +36,8 @@ body:has(#nd-docs-layout) :is(.od-header, .od-footer) {
 
 /* Sidebar: subtle-neutral surface, violet only for the current page. */
 #nd-sidebar,
-:root.dark #nd-sidebar {
+:root.dark #nd-sidebar,
+:root[data-theme="dark"] #nd-sidebar {
   --color-fd-card: var(--od-surface-subtle);
   --color-fd-muted: var(--od-surface-muted);
   --color-fd-secondary: var(--od-surface-muted);

@@ -1,7 +1,9 @@
 "use client";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useCallback } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, type MouseEvent } from "react";
+import { switchTheme, syncThemeColor } from "./motion/theme-transition";
 import { useSiteTheme } from "./site-theme";
 
 /**
@@ -12,8 +14,16 @@ import { useSiteTheme } from "./site-theme";
 export function ThemeControl() {
   const { setTheme } = useTheme();
   const current = useSiteTheme();
+  const path = usePathname();
   const next = current === "dark" ? "light" : "dark";
-  const toggle = useCallback(() => setTheme(next), [setTheme, next]);
+  const toggle = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) =>
+      switchTheme(() => setTheme(next), event.currentTarget),
+    [setTheme, next],
+  );
+  // Every painted theme, the first included, tints the browser toolbar. Navigation can re-render
+  // the theme-color tags from the route's metadata, so they are tinted again after it.
+  useEffect(() => syncThemeColor(), [current, path]);
   return (
     <button
       type="button"

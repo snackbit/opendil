@@ -3,6 +3,8 @@
 @import "fumadocs-ui/css/preset.css";
 @import "../components/site/tokens.css";
 @import "../components/site/shell.css";
+@import "../components/site/glass.css";
+@import "../components/site/motion.css";
 @import "../components/site/docs.css";
 
 /* DESIGN.md fonts and colors as Tailwind utilities (font-sans, bg-od-canvas, text-od-accent, ...). */

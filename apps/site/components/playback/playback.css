@@ -30,7 +30,8 @@
   --od-segment-track: var(--od-surface-muted);
   --od-segment-pill: var(--od-surface);
 }
-:root.dark .od-segmented {
+:root.dark .od-segmented,
+:root[data-theme="dark"] .od-segmented {
   --od-segment-track: var(--od-canvas);
   --od-segment-pill: var(--od-surface-muted);
 }
@@ -40,7 +41,8 @@
   border-radius: 10px;
   background: var(--od-segment-track);
 }
-:root.dark .od-controls .od-segmented[data-slot="toggle-group"] {
+:root.dark .od-controls .od-segmented[data-slot="toggle-group"],
+:root[data-theme="dark"] .od-controls .od-segmented[data-slot="toggle-group"] {
   box-shadow: inset 0 0 0 1px var(--od-border);
 }
 .od-segmented > [data-slot="toggle-group-item"] {
@@ -108,14 +110,20 @@
   height: 24px;
   font-size: 11px;
 }
+/*
+ * Example and render-mode menus open over the streaming panes, so they stay opaque (no blur) and
+ * take the glass edge from glass.css tokens: hairline, top highlight and a faint fill.
+ */
 .od-menu {
   box-sizing: border-box;
-  background: var(--od-surface);
+  background:
+    linear-gradient(var(--od-glass-edge-fill), var(--od-glass-edge-fill)),
+    var(--od-surface);
   color: var(--od-text);
-  border: 1px solid var(--od-border);
+  border: 1px solid var(--od-glass-border);
   padding: 6px;
   border-radius: 8px;
-  box-shadow: var(--od-shadow-overlay);
+  box-shadow: var(--od-glass-highlight), var(--od-shadow-overlay);
   z-index: 100;
   font: 400 14px var(--od-font-body);
   min-width: 160px;

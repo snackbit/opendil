@@ -26,6 +26,8 @@ monaco.languages.setLanguageConfiguration("dil", {
     { open: "'", close: "'" },
   ],
 });
+// Copies of the site tokens (components/site/tokens.css): the background is --od-surface-subtle, the
+// source pane's surface. Token colours stay >= 4.5:1 on it and on the line highlight.
 for (const dark of [false, true]) {
   monaco.editor.defineTheme(dark ? "opendil-dark" : "opendil-light", {
     base: dark ? "vs-dark" : "vs",
@@ -36,13 +38,13 @@ for (const dark of [false, true]) {
       { token: "attribute.name", foreground: dark ? "91D7AF" : "16794B" },
       { token: "string", foreground: dark ? "91D7AF" : "16794B" },
       { token: "number", foreground: dark ? "F2B685" : "9A5B00" },
-      { token: "comment", foreground: dark ? "979FB3" : "70798A" },
+      { token: "comment", foreground: dark ? "8B92A5" : "626A7C" },
     ],
     colors: {
-      "editor.background": dark ? "#232735" : "#F6F7F9",
-      "editor.foreground": dark ? "#F1F2F8" : "#252838",
-      "editorLineNumber.foreground": dark ? "#979FB3" : "#70798A",
-      "editor.lineHighlightBackground": dark ? "#2D3242" : "#EEF0F4",
+      "editor.background": dark ? "#12141A" : "#F1F2F5",
+      "editor.foreground": dark ? "#F2F3F7" : "#252838",
+      "editorLineNumber.foreground": dark ? "#8B92A5" : "#626A7C",
+      "editor.lineHighlightBackground": dark ? "#1A1D25" : "#E8EAEF",
       "editor.selectionBackground": dark ? "#6559AD" : "#CDC7FF",
     },
   });

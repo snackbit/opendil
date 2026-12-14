@@ -5,6 +5,7 @@ import { heroExamples } from "@/components/home/hero-examples";
 import { HeroPreview } from "@/components/home/hero-preview";
 import { Highlights, RuntimeOverview } from "@/components/home/highlights";
 import charts from "@/components/home/assets/charts.png";
+import { PageTransition } from "@/components/site/motion/page-transition";
 import "@/components/home/home.css";
 
 const title = "OpenDIL — Generative interfaces for your agents";
@@ -42,21 +43,25 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const examples = heroExamples();
+  // The demo loads client-only. Its arrival is a Suspense reveal inside PageTransition, which
+  // keeps updates still, so it never starts a view transition (see page-transition.tsx).
   return (
-    <main className="od-home">
-      <Hero />
-      <section className="od-container" aria-label="Source to interface">
-        <div className="od-preview-frame">
-          <HeroPreview
-            examples={examples}
-            fallback={examples["team-budget"]?.source ?? ""}
-          />
-        </div>
-      </section>
-      <Highlights />
-      <RuntimeOverview />
-      <ExampleCards />
-      <OpenSourceLine />
-    </main>
+    <PageTransition>
+      <main className="od-home">
+        <Hero />
+        <section className="od-container" aria-label="Source to interface">
+          <div className="od-preview-frame">
+            <HeroPreview
+              examples={examples}
+              fallback={examples["team-budget"]?.source ?? ""}
+            />
+          </div>
+        </section>
+        <Highlights />
+        <RuntimeOverview />
+        <ExampleCards />
+        <OpenSourceLine />
+      </main>
+    </PageTransition>
   );
 }

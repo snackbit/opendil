@@ -1,4 +1,4 @@
-/* Site shell: header, footer, menus, and the controls shared by every route. */
+/* Site shell: header, footer, and the controls shared by every route. */
 html {
   scrollbar-gutter: stable;
   overflow-y: scroll;
@@ -19,7 +19,7 @@ body {
   width: min(calc(100% - 2 * var(--od-page-gutter)), var(--od-page-max));
   margin-inline: auto;
 }
-:is(.od-header, .od-footer, .od-menu) :is(a, button):focus-visible {
+:is(.od-header, .od-footer) :is(a, button):focus-visible {
   outline: 2px solid var(--od-focus);
   outline-offset: 3px;
 }
@@ -43,15 +43,18 @@ body {
   outline: none;
 }
 
-/* Header: z-index 40 keeps Fumadocs drawers and dialogs (z-40 and up, later in the DOM) above it. */
+/*
+ * Header: z-index 40 keeps Fumadocs drawers and dialogs (z-40 and up, later in the DOM) above it.
+ * Its fill and backdrop blur come from glass.css; it holds no fixed-position descendants, which the
+ * backdrop-filter would otherwise trap.
+ */
 .od-site-header {
   position: sticky;
   top: 0;
   z-index: 40;
   box-sizing: border-box;
   height: var(--od-header-height);
-  border-bottom: 1px solid var(--od-border);
-  background: var(--od-canvas);
+  border-bottom: 1px solid var(--od-glass-border);
 }
 .od-header {
   height: 100%;
@@ -159,7 +162,8 @@ body {
 }
 /* The theme toggle shows the theme it switches to; the html class decides before hydration. */
 :root.dark .od-theme-icon-light,
-:root:not(.dark) .od-theme-icon-dark {
+:root[data-theme="dark"] .od-theme-icon-light,
+:root:not(.dark):not([data-theme="dark"]) .od-theme-icon-dark {
   display: none;
 }
 .od-search-icon {
@@ -177,36 +181,7 @@ body {
   white-space: nowrap;
 }
 
-/* Floating menus. */
-.od-menu {
-  z-index: 100;
-  min-width: 160px;
-  padding: 6px;
-  border: 1px solid var(--od-border);
-  border-radius: var(--od-radius-md);
-  background: var(--od-surface);
-  color: var(--od-text);
-  box-shadow: var(--od-shadow-overlay);
-  font: 400 14px var(--od-font-body);
-}
-.od-menu-item {
-  position: relative;
-  padding: 9px 12px 9px 32px;
-  border-radius: var(--od-radius-xs);
-  outline: none;
-  cursor: pointer;
-}
-.od-menu-item[data-highlighted] {
-  background: var(--od-accent-soft);
-}
-/* A flex box drops the inline icon's baseline gap, so the check centers on the item's text line. */
-.od-menu-check {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  display: flex;
-  transform: translateY(-50%);
-}
+/* Floating menus (.od-menu) live in components/playback/playback.css. */
 
 /* Footer. */
 .od-footer {

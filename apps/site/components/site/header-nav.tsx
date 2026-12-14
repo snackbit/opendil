@@ -3,6 +3,7 @@ import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { routeTransitionType } from "./motion/page-transition";
 
 const sections = [
   { label: "Home", href: "/", active: (path: string) => path === "/" },
@@ -18,7 +19,14 @@ const sections = [
   },
 ];
 
-/** Primary navigation; the current section is marked for assistive technology and with a rule. */
+/**
+ * Primary navigation; the current section is marked for assistive technology and with a rule.
+ * These links are the only ones that carry the route transition type, so moving between
+ * sections fades the page while the header stays put. Every other link navigates without a
+ * fade on purpose: the brand mark, calls to action and example cards, the docs sidebar and
+ * in-article links (reading should not wait on an animation), the playground's example
+ * picker, and browser back/forward.
+ */
 export function PrimaryNav() {
   const path = usePathname();
   return (
@@ -27,6 +35,7 @@ export function PrimaryNav() {
         <Link
           key={section.href}
           href={section.href}
+          transitionTypes={[routeTransitionType]}
           aria-current={section.active(path) ? "page" : undefined}
         >
           {section.label}

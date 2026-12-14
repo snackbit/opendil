@@ -1,0 +1,71 @@
+/*
+ * View transitions. Route changes come from PageTransition (React's <ViewTransition>, only for
+ * links that carry the "od-route" type) and the theme reveal from switchTheme; see
+ * components/site/motion/. Browsers without the View Transitions API switch instantly.
+ */
+
+/* Clicks reach the live page while a transition runs instead of landing on the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Route: the old page leaves fast; the new one fades in while rising 8px. */
+::view-transition-old(.od-route) {
+  animation: 120ms ease-out both od-route-exit;
+}
+::view-transition-new(.od-route) {
+  animation: 220ms cubic-bezier(0.2, 0, 0, 1) both od-route-enter;
+}
+@keyframes od-route-exit {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes od-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/*
+ * The header is the fixed reference during a route change. It is named only for those
+ * transitions, so it stays live and clickable during any other; its group sits above the page
+ * images, and its old image is hidden because the header differs per route (docs search).
+ */
+:root:active-view-transition-type(od-route) .od-site-header {
+  view-transition-name: od-site-header;
+}
+::view-transition-group(od-site-header) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(od-site-header) {
+  display: none;
+}
+::view-transition-new(od-site-header) {
+  animation: none;
+}
+
+/*
+ * Theme reveal: switchTheme clips the new page to a growing circle (Web Animations on
+ * ::view-transition-new(root)), so the default cross-fade is off. The header is not captured
+ * separately, so the circle passes over it like the rest of the page.
+ */
+:root[data-od-theme-reveal]::view-transition-old(root),
+:root[data-od-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-od-theme-reveal] .od-site-header {
+  view-transition-name: none;
+}
+
+/* The reduced-motion rule in shell.css does not reach view-transition pseudo-elements. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
