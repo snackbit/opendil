@@ -5,6 +5,7 @@ import { absoluteUrl } from "@/lib/source/site-url";
 import { CopyButton } from "../copy-button";
 import { InstallSample } from "../install-sample";
 import { ClosingTabs } from "./closing-tabs";
+import { PlayOnce } from "./play-once";
 import "./sections.css";
 import "./closing.css";
 
@@ -24,8 +25,9 @@ const agentPrompt = `Add OpenDIL (@snackbit/opendil) to this React app so model 
 export async function Closing() {
   const stars = await repositoryStars();
   return (
-    <section
-      className="od-closing od-container"
+    <PlayOnce
+      as="section"
+      className="od-closing od-container od-lit"
       aria-labelledby="od-closing-title"
     >
       <div className="od-closing-card od-glass od-glass-edge">
@@ -72,6 +74,6 @@ export async function Closing() {
           }
         />
       </div>
-    </section>
+    </PlayOnce>
   );
 }

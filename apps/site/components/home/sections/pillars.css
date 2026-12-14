@@ -1,6 +1,7 @@
 /*
- * Pillars: ruled rows with the code behind each promise. The runtime section's surface change
- * closes the last row, so it has no bottom rule. Loads after sections.css.
+ * Pillars: rows with the code behind each promise, each lit less than the one before. Pillar 01
+ * opens under the hero without a rule; 02 and 03 start at a rule that dissolves at both ends.
+ * The runtime band closes the last row. Loads after sections.css.
  */
 .od-section.od-pillars {
   padding-block: 0;
@@ -10,8 +11,86 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 24px 40px;
   padding-block: 56px;
-  border-top: 1px solid var(--od-border);
+  border-top: 1px solid transparent;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      var(--od-border) 18% 82%,
+      transparent
+    )
+    0 0 / 100% 1px no-repeat border-box;
 }
+.od-pillar:first-child {
+  background: none;
+}
+@media (min-width: 640px) {
+  .od-pillar:first-child {
+    padding-top: 64px;
+  }
+}
+
+/*
+ * The lights (backdrop.css): pillar 01's rises from the answer.tsx pane's top edge, pillar 02's
+ * from the live render's at half the strength, each over its pane and clear of the text. Pillar
+ * 03 stays unlit, a rest before the runtime band. Each pane's top edge is lit along its width.
+ * The light needs the pane beside the text (pillar 01) or the two panes side by side (02).
+ */
+.od-pillar:first-child .od-pillar-visual > .od-snippet {
+  anchor-name: --od-light-stream;
+}
+.od-pillar-render {
+  anchor-name: --od-light-render;
+}
+.od-pillar:first-child {
+  --lx-src: --od-light-stream;
+  --lx-k: 1.25;
+  --lx-rx: 300px;
+  --lx-ry: 72px;
+  --lx-grx: 280px;
+  --lx-gry: 60px;
+}
+.od-pillar:nth-child(2) {
+  --lx-src: --od-light-render;
+  --lx-k: 0.5;
+  --lx-rx: 240px;
+  --lx-ry: 112px;
+  --lx-grx: 220px;
+  --lx-gry: 96px;
+}
+.od-pillar:first-child .od-pillar-visual > .od-snippet,
+.od-pillar-render {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--lf-accent) / calc(var(--lx-edge-a) * var(--lx-k) * 0.6)) 120px,
+    rgb(var(--lf-accent) / calc(var(--lx-edge-a) * var(--lx-k))),
+    rgb(var(--lf-accent) / calc(var(--lx-edge-a) * var(--lx-k) * 0.6))
+      calc(100% - 120px),
+    transparent
+  );
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.od-pillar-pair {
+  /* Pillar 02's glow rises over the live render, the right-hand column. */
+  --lx-glow-x: calc(75% + 4px);
+}
+@media (max-width: 1023px) {
+  .od-pillar:first-child::before,
+  .od-pillar:first-child::after,
+  .od-pillar:first-child .od-glow::before {
+    content: none;
+  }
+}
+@media (max-width: 1079px) {
+  .od-pillar:nth-child(2)::before,
+  .od-pillar:nth-child(2)::after,
+  .od-pillar-pair.od-glow::before {
+    content: none;
+  }
+}
+
 .od-pillar h2 {
   margin: 0 0 16px;
   font: 600 clamp(24px, 1vw + 16px, 30px) / 1.15 var(--od-font-display);
@@ -56,7 +135,7 @@
   min-width: 0;
   border: 1px solid var(--od-border);
   border-radius: var(--od-radius-lg);
-  background: var(--od-surface);
+  background-color: var(--od-surface);
   overflow: hidden;
 }
 .od-snippet figcaption {
@@ -100,6 +179,8 @@
   padding: 12px 20px;
   border: 1px solid var(--od-border);
   border-radius: var(--od-radius-lg);
+  /* A pane like the snippet above it: its muted label stays at 4.5:1 over the lattice. */
+  background-color: var(--od-surface);
 }
 .od-stream-meter-tiles {
   display: grid;
@@ -146,10 +227,10 @@
  * after changing scaleSource in pillars.tsx (tests/e2e/landing-sections.spec.ts compares them).
  */
 .od-pillar-render {
-  background: var(--od-output-light);
+  background-color: var(--od-output-light);
 }
 :root:is(.dark, [data-theme="dark"]) .od-pillar-render {
-  background: var(--od-output-dark);
+  background-color: var(--od-output-dark);
 }
 .od-pillar-render-body {
   /* 421px of rendered content plus the 2 x 20px padding, rounded up. */

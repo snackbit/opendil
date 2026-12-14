@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 /*
  * landing-sections.spec.ts: the landing page below the hero (components/home/sections). The
  * pillar 02 render waits for the visitor, the runtime diagram respects reduced motion, the
- * closing card's tabs work from the keyboard, and scrolling never duplicates the page's parts.
+ * closing card's tabs work from the keyboard, sections reveal on scroll yet show at once without
+ * JavaScript or under reduced motion, and scrolling never duplicates the page's parts.
  */
 
 const pillarRender = ".od-pillar-render-body";
@@ -41,7 +42,8 @@ for (const viewport of [
       const rendered = await body.evaluate(
         (element) => element.getBoundingClientRect().height,
       );
-      expect(rendered).toBe(reserved);
+      // The pillar may still be rising into place; its transform leaves float noise in the rect.
+      expect(rendered).toBeCloseTo(reserved, 2);
     });
   });
 }
@@ -75,6 +77,73 @@ test.describe("under reduced motion", () => {
       chunk: "1",
       connectors: ["none", "none", "none"],
     });
+  });
+});
+
+// Every block the sections reveal on scroll (backdrop.css), one entry per section.
+const revealed = [
+  ".od-works-with li",
+  ".od-pillar-text > *",
+  ".od-pillar-visual",
+  ".od-runtime > *",
+  ".od-examples .od-section-top > *",
+  ".od-example-card",
+  ".od-closing-intro",
+  ".od-closing-tabs",
+];
+
+/** The lowest opacity among each revealed selector's matches, keyed by selector. */
+function revealedOpacity(page: Page) {
+  return page.evaluate(
+    (selectors) =>
+      Object.fromEntries(
+        selectors.map((selector) => {
+          const elements = Array.from(document.querySelectorAll(selector));
+          const opacities = elements.map((element) =>
+            Number(getComputedStyle(element).opacity),
+          );
+          return [selector, elements.length ? Math.min(...opacities) : -1];
+        }),
+      ),
+    revealed,
+  );
+}
+
+const allVisible = Object.fromEntries(
+  revealed.map((selector) => [selector, 1]),
+);
+
+test.describe("the section reveal", () => {
+  test("is skipped under reduced motion: every section shows at once", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openLanding(page);
+    await expect(page.locator(".od-closing")).toHaveAttribute(
+      "data-motion",
+      "armed",
+    );
+    expect(await revealedOpacity(page)).toEqual(allVisible);
+  });
+
+  test("plays once a below-fold section is scrolled to", async ({ page }) => {
+    await openLanding(page);
+    const closing = page.locator(".od-closing");
+    const intro = closing.locator(".od-closing-intro");
+    await expect(closing).toHaveAttribute("data-motion", "armed");
+    await expect(intro).toHaveCSS("opacity", "0");
+    await intro.scrollIntoViewIfNeeded();
+    await expect(closing).toHaveAttribute("data-motion", "play");
+    await expect(intro).toHaveCSS("opacity", "1");
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("every section is visible", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.locator(".od-closing-intro")).toBeAttached();
+    expect(await revealedOpacity(page)).toEqual(allVisible);
   });
 });
 

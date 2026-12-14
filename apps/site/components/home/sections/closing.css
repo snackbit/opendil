@@ -1,8 +1,12 @@
-/* Closing card: blurred glass with the install and agent panels. Loads after sections.css. */
+/*
+ * Closing card: blurred glass with the install and agent panels, and the page's second light
+ * source after the hero. Loads after sections.css.
+ */
 .od-closing {
   padding-block: 96px 112px;
 }
 .od-closing-card {
+  position: relative;
   display: grid;
   /* The left column keeps both actions on one row; the right one fits the install line. */
   grid-template-columns: minmax(376px, 5fr) minmax(0, 6fr);
@@ -70,10 +74,130 @@
   font: 12px var(--od-font-code);
   color: var(--od-text-muted);
 }
-/* Light theme: the card lifts off the canvas instead of tinting it darker. */
+/* Light theme: the card lifts off the canvas as white glass with a soft lilac shadow. */
 :root:not(.dark, [data-theme="dark"]) .od-closing-card {
   background-image: none;
-  box-shadow: var(--od-glass-highlight), var(--od-shadow-showcase);
+  box-shadow:
+    var(--od-glass-highlight),
+    0 1px 2px rgb(27 29 41 / 4%),
+    0 32px 64px -32px rgb(var(--lx-violet) / 26%);
+}
+.od-home .od-closing-actions a[data-primary]:hover span[aria-hidden] {
+  translate: 2px 0;
+}
+
+/*
+ * The light, at about 45% of the hero's: a narrow cone of rays and glow rising from the card's
+ * top edge, whose middle is a 1px violet core, with the border brightening toward it and the
+ * lattice's dots grown within 240px of the middle (backdrop.css). The rays stop 96px under the
+ * example cards (--lx-reach: the 192px between them less 96px), so clear lattice stays between.
+ */
+.od-closing-card {
+  anchor-name: --od-light-closing;
+}
+.od-closing.od-lit {
+  --lx-src: --od-light-closing;
+  --lx-k: 1.5;
+  /* The glow's share of the field's closing light (--lf-closing-a), higher on the dark canvas. */
+  --lx-closing-k: 1;
+  --lx-rx: 240px;
+  --lx-ry: 96px;
+  --lx-reach: 96px;
+}
+:root:is(.dark, [data-theme="dark"]) .od-closing.od-lit {
+  --lx-closing-k: 1.3;
+  --lx-k: 1.7;
+}
+.od-closing-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: calc(100% + 1px);
+  left: calc(50% - 360px);
+  width: 720px;
+  height: var(--lx-reach);
+  pointer-events: none;
+  background:
+    var(--lx-grain) 0 0 / 160px 160px,
+    radial-gradient(
+      96px 70% at 50% 100%,
+      rgb(
+        var(--lf-violet) / calc(var(--lf-closing-a) * 0.7 * var(--lx-closing-k))
+      ),
+      transparent
+    ),
+    radial-gradient(
+      280px 100% at 50% 100%,
+      rgb(
+        var(--lf-violet) /
+          calc(var(--lf-closing-a) * 0.85 * var(--lx-closing-k))
+      ),
+      rgb(
+          var(--lf-violet) /
+            calc(var(--lf-closing-a) * 0.32 * var(--lx-closing-k))
+        )
+        35%,
+      rgb(
+          var(--lf-violet) /
+            calc(var(--lf-closing-a) * 0.08 * var(--lx-closing-k))
+        )
+        70%,
+      transparent
+    ),
+    conic-gradient(
+      from -60deg at 50% calc(100% + 160px),
+      rgb(var(--lf-violet) / 0) 0deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.6)) 12deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.15)) 19deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 1.1)) 28deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.3)) 36deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 1.4)) 45deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.35)) 53deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 1.6)) 60deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.35)) 67deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 1.3)) 75deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.25)) 84deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 1)) 93deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.15)) 102deg,
+      rgb(var(--lf-violet) / calc(var(--lf-ray-a) * 0.55)) 110deg,
+      rgb(var(--lf-violet) / 0) 120deg
+    );
+  mask-image: radial-gradient(
+    280px 100% at 50% 100%,
+    #000,
+    rgb(0 0 0 / 65%) 35%,
+    rgb(0 0 0 / 25%) 65%,
+    transparent
+  );
+}
+.od-closing-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+        90deg,
+        transparent calc(50% - 280px),
+        rgb(var(--lf-accent)) 50%,
+        transparent calc(50% + 280px)
+      )
+      0 0 / 100% 1px no-repeat,
+    radial-gradient(
+      50% 60% at 50% 0,
+      rgb(var(--lf-accent) / 50%),
+      rgb(var(--lf-accent) / 12%) 60%,
+      transparent
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 /* Segmented tablist (closing-tabs.tsx). */
@@ -181,6 +305,12 @@
   .od-closing {
     padding-block: 64px;
   }
+  /* 128px between the cards and this one: shorter rays, two rows of grown dots. */
+  .od-closing.od-lit {
+    --lx-rx: 160px;
+    --lx-ry: 32px;
+    --lx-reach: 32px;
+  }
   .od-closing-card {
     padding: 28px 20px;
     border-radius: 16px;
@@ -212,5 +342,11 @@
   }
   .od-closing-tabs [role="tabpanel"] + [role="tabpanel"] {
     margin-top: 24px;
+  }
+}
+@media (forced-colors: active) {
+  .od-closing-card::before,
+  .od-closing-card::after {
+    display: none;
   }
 }

@@ -1,0 +1,231 @@
+/*
+ * Example cards (example-cards.tsx): glass edge, theme-aware captures, a border light that
+ * follows the mouse, and the section's light on the card tops. Loads after sections.css.
+ */
+.od-example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.od-example-grid .od-example-card {
+  position: relative;
+  display: block;
+  border-radius: var(--od-radius-lg);
+  background-color: var(--od-surface);
+  transition:
+    translate 160ms var(--lx-ease),
+    border-color 160ms,
+    box-shadow 160ms;
+}
+/* Cards lift 2px on hover with a violet edge and a short shadow that stays in the section. */
+@media (hover: hover) and (pointer: fine) {
+  :root .od-home .od-example-grid .od-example-card:hover {
+    translate: 0 -2px;
+    border-color: rgb(var(--lx-violet) / 40%);
+    box-shadow:
+      var(--od-glass-highlight),
+      0 12px 24px rgb(var(--lx-violet) / 14%);
+  }
+}
+.od-example-grid .od-example-card:active {
+  translate: none;
+  border-color: var(--od-accent);
+}
+.od-home .od-example-grid .od-example-card:focus-visible {
+  outline: 2px solid var(--lx-ring);
+  outline-offset: 2px;
+}
+.od-example-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--od-spot-x, 50%) var(--od-spot-y, 0),
+    var(--od-accent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 400ms;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .od-example-card:hover::after {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+}
+/*
+ * The capture is a pane at the card's inner padding, cropped at a shared height and faded into
+ * the card body, so the three panes match in width and height whatever the capture's shape.
+ */
+.od-example-capture {
+  aspect-ratio: 7 / 4;
+  padding: 20px 20px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+.od-example-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.od-example-card-body {
+  padding: 20px;
+}
+.od-example-card h3 {
+  margin: 0 0 8px;
+  font: 500 18px var(--od-font-display);
+}
+.od-example-card p {
+  margin: 0;
+  color: var(--od-text-secondary);
+  font-size: 14px;
+}
+.od-example-card .od-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  font: 12px var(--od-font-code);
+  color: var(--od-text-muted);
+}
+/* .od-home in the selector outranks the shared `.od-home .od-text-link` whatever the file order. */
+.od-home .od-example-card .od-text-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* Light theme: cards lift off the canvas as white surfaces with a soft lilac shadow. */
+:root:not(.dark, [data-theme="dark"]) .od-example-grid .od-example-card {
+  background-image: var(--lx-card-edge);
+  background-color: var(--od-surface);
+  box-shadow:
+    var(--od-glass-highlight),
+    0 1px 2px rgb(27 29 41 / 5%),
+    0 12px 32px -20px rgb(var(--lx-violet) / 22%);
+}
+
+/*
+ * The examples' light: each card's top edge is lit, and the dots grow toward it at about half
+ * pillar 01's strength: a low dome of two rows over each card's middle, under the header's last
+ * line. The header is 40px above the cards, too close for more glow than the edge's bloom. Three cards in a row only.
+ */
+.od-example-grid {
+  anchor-name: --od-light-cards;
+}
+.od-section.od-examples {
+  --lx-src: --od-light-cards;
+  --lx-k: 0.9;
+  --lx-rx: 0px;
+  --lx-ry: 44px;
+  --lx-card-edge: linear-gradient(
+    90deg,
+    transparent 8%,
+    rgb(var(--lf-accent) / calc(var(--lx-edge-a) * 0.7)) 50%,
+    transparent 92%
+  );
+}
+/* The lit edge blooms 10px up into the dots, so they read as lit by it. */
+.od-example-grid .od-example-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 100%;
+  left: calc(50% - 120px);
+  width: 240px;
+  height: 10px;
+  pointer-events: none;
+  background: radial-gradient(
+    120px 10px at 50% 100%,
+    rgb(var(--lf-violet) / calc(var(--lx-glow-a) * var(--lx-k))),
+    transparent
+  );
+}
+.od-home .od-example-grid .od-example-card {
+  background-image:
+    var(--lx-card-edge),
+    linear-gradient(var(--od-glass-edge-fill), var(--od-glass-edge-fill));
+  background-size:
+    100% 1px,
+    auto;
+  background-repeat: no-repeat;
+  background-origin: border-box, padding-box;
+}
+@supports (anchor-name: --lx) {
+  /* A lobe over each card's centre: three columns with 24px gaps. */
+  .od-section.od-examples::before,
+  .od-section.od-examples::after {
+    mask-image:
+      radial-gradient(
+        var(--lx-lobe-w) var(--lx-lobe-h) at calc((100% - 48px) / 6) 100%,
+        #000,
+        rgb(0 0 0 / 50%) 45%,
+        transparent
+      ),
+      radial-gradient(
+        var(--lx-lobe-w) var(--lx-lobe-h) at 50% 100%,
+        #000,
+        rgb(0 0 0 / 50%) 45%,
+        transparent
+      ),
+      radial-gradient(
+        var(--lx-lobe-w) var(--lx-lobe-h) at calc(100% - (100% - 48px) / 6) 100%,
+        #000,
+        rgb(0 0 0 / 50%) 45%,
+        transparent
+      );
+  }
+  .od-section.od-examples::before {
+    --lx-lobe-w: 120px;
+    --lx-lobe-h: 44px;
+  }
+  .od-section.od-examples::after {
+    --lx-lobe-w: 72px;
+    --lx-lobe-h: 24px;
+  }
+}
+@media (max-width: 1023px) {
+  .od-section.od-examples::before,
+  .od-section.od-examples::after {
+    content: none;
+  }
+}
+
+/* Two columns: the third card takes the whole second row, capture beside its text. */
+@media (max-width: 1023px) {
+  .od-example-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .od-example-grid .od-example-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (max-width: 639px) {
+  .od-example-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .od-example-grid .od-example-card:last-child:nth-child(odd) {
+    display: block;
+  }
+}
+@media (forced-colors: active) {
+  .od-example-card::before,
+  .od-example-card::after {
+    display: none;
+  }
+}

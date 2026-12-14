@@ -1,4 +1,5 @@
 import { repository } from "@/components/site/repository";
+import { PlayOnce } from "./play-once";
 import "./sections.css";
 import "./backdrop.css";
 
@@ -19,7 +20,11 @@ const exampleApps = [
 /** A quiet row under the hero linking the shipped example apps on GitHub. */
 export function WorksWith() {
   return (
-    <section className="od-works-with od-container" aria-label="Example apps">
+    <PlayOnce
+      as="section"
+      className="od-works-with od-container"
+      aria-label="Example apps"
+    >
       <span className="od-works-with-label">Runnable examples</span>
       <ul>
         {exampleApps.map(({ folder, name, detail }) => (
@@ -32,6 +37,6 @@ export function WorksWith() {
           </li>
         ))}
       </ul>
-    </section>
+    </PlayOnce>
   );
 }

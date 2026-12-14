@@ -1,5 +1,6 @@
 import { CodeSnippet } from "./code-snippet";
 import { PillarRender } from "./pillar-render";
+import { PlayOnce } from "./play-once";
 import { StreamMeter } from "./stream-meter";
 import "./sections.css";
 import "./pillars.css";
@@ -48,11 +49,14 @@ const scaleSource = `{@body const [replicas, setReplicas] = DIL.useState(3)}
 
 const modeLine = `<DilRenderer text={answer} mode="shadow" />`;
 
-/** The three product promises, as ruled rows with the code behind each. */
+/**
+ * The three product promises, as ruled rows with the code behind each. Pillars 01 and 02 are lit
+ * (pillars.css); 03 stays unlit.
+ */
 export function Pillars() {
   return (
     <section className="od-section od-pillars od-container">
-      <article className="od-pillar">
+      <PlayOnce as="article" className="od-pillar od-lit">
         <div className="od-pillar-text">
           <h2>Useful before it’s finished.</h2>
           <p>
@@ -61,12 +65,12 @@ export function Pillars() {
             already on screen and renders the rest as it lands.
           </p>
         </div>
-        <div className="od-pillar-visual">
+        <div className="od-pillar-visual od-glow">
           <CodeSnippet code={reactIntegration} lang="tsx" label="answer.tsx" />
           <StreamMeter />
         </div>
-      </article>
-      <article className="od-pillar">
+      </PlayOnce>
+      <PlayOnce as="article" className="od-pillar od-lit">
         <div className="od-pillar-text">
           <h2>More than a text response.</h2>
           <p>
@@ -75,12 +79,12 @@ export function Pillars() {
             document renders live beside its source.
           </p>
         </div>
-        <div className="od-pillar-visual od-pillar-pair">
+        <div className="od-pillar-visual od-pillar-pair od-glow">
           <CodeSnippet code={scaleSource} lang="dil" label="scale.dil" />
           <PillarRender source={scaleSource} />
         </div>
-      </article>
-      <article className="od-pillar">
+      </PlayOnce>
+      <PlayOnce as="article" className="od-pillar">
         <div className="od-pillar-text">
           <h2>A boundary you can inspect.</h2>
           <p>
@@ -93,7 +97,7 @@ export function Pillars() {
         <div className="od-pillar-visual">
           <CodeSnippet code={modeLine} lang="tsx" label="Shadow DOM mode" />
         </div>
-      </article>
+      </PlayOnce>
     </section>
   );
 }

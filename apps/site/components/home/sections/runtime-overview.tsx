@@ -6,7 +6,10 @@ import "./sections.css";
 /** "Under the hood": prefix memoization, virtualization, and rendering modes. */
 export function RuntimeOverview() {
   return (
-    <section className="od-section od-runtime od-container">
+    <PlayOnce
+      as="section"
+      className="od-section od-runtime od-container od-lit"
+    >
       <div className="od-eyebrow">UNDER THE HOOD</div>
       <h2>Only the new chunk is parsed.</h2>
       <p className="od-section-intro">
@@ -14,8 +17,11 @@ export function RuntimeOverview() {
         existing control state, then processes the new suffix.
       </p>
       <PlayOnce
-        className="od-runtime-diagram"
-        label="A cached source prefix and a new chunk feed the parser, worker, and visible interface"
+        className="od-runtime-diagram od-glow"
+        role="figure"
+        threshold={0.4}
+        rootMargin="0px"
+        aria-label="A cached source prefix and a new chunk feed the parser, worker, and visible interface"
       >
         <div className="od-prefix-graphic">
           <span className="od-prefix-cached">
@@ -84,6 +90,6 @@ export function RuntimeOverview() {
           </Link>
         </div>
       </div>
-    </section>
+    </PlayOnce>
   );
 }

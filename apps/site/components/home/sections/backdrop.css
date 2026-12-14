@@ -1,48 +1,122 @@
 /*
  * The page backdrop below the hero: the hero's light field (components/home/field/) continues in
- * static CSS, so the lattice fades out under the demo frame. Colours and the intensity setting
- * come from the field's tokens (--lf-*, field/field.css).
+ * static CSS, quieter. Colours and the intensity setting come from the field's tokens (--lf-*,
+ * field/field.css). Rules that tune one section's light live in that section's stylesheet.
  *
- * Every layer is a full-bleed pseudo-element under the content (z-index -1). .od-home clips
- * horizontally, so the 100vw layers never add sideways scrolling.
+ * - One lattice: .od-home::before draws the 16px dot lattice once, from 160px inside the hero stage
+ *   to the end of the page. Its rows continue the hero canvas's (8.5px above the stage's bottom
+ *   edge, which is the works-with row's top, --od-origin) and its columns are centred like the
+ *   canvas's. Sections never tile their own; they only add light over it.
+ * - Lights (.od-lit): each lit section grows the lattice's dots toward one component edge (its
+ *   source) and shines a glow above it, on its ::before (1px violet dots and the glow) and ::after
+ *   (1.75px dots). Anchor positioning places both under the source; their top edge snaps to the
+ *   lattice's rows and their left edge to its columns, so the grown dots sit on the lattice's.
+ *   The masks measure from the source edge, the layers' bottom. Without anchor positioning a
+ *   section keeps its lit edge (a 1px highlight on the source, in the section's stylesheet).
+ * - The entrance reveal (play-once.tsx) at the end.
+ *
+ * Every layer sits under the content (z-index -1). .od-home clips horizontally, so full-bleed
+ * layers never add sideways scrolling.
  */
 .od-home {
+  /*
+   * A one-column grid, so the lattice can span the rows below the hero stage (grid line 2 to the
+   * end) as an absolutely positioned grid child. Every part keeps its block width and order.
+   */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
   overflow-x: clip;
+  /* The page lattice, as a share of the hero's dots (--lf-dot, 15% ink): 8% here, 7% in dark. */
+  --lx-page: 0.53;
+  /*
+   * A light at strength --lx-k 1 (pillar 01): 1px and 1.75px dots, the glow at the source and
+   * the lit edge. Light-theme dots stay at or under 35% violet (--lx-dot-max).
+   */
+  --lx-mid-a: 0.24;
+  --lx-hot-a: 0.33;
+  --lx-dot-max: 0.35;
+  --lx-glow-a: 0.18;
+  --lx-edge-a: 0.55;
+  /* Hover and focus violet, the same in both themes: the ring is >= 3:1 on both canvases. */
+  --lx-violet: 124 104 255;
+  --lx-ring: rgb(var(--lx-violet));
+  --lx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* 2% grey grain over the glows, against banding in their long falloffs. */
+  --lx-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+:root.dark .od-home,
+:root[data-theme="dark"] .od-home {
+  --lx-page: 0.47;
+  --lx-mid-a: 0.34;
+  --lx-hot-a: 0.6;
+  --lx-dot-max: 1;
+  --lx-glow-a: 0.26;
+  --lx-edge-a: 0.7;
+}
+/* Phones: text covers most of the width, so the lattice steps back. */
+@media (max-width: 639px) {
+  .od-home,
+  :root.dark .od-home,
+  :root[data-theme="dark"] .od-home {
+    --lx-page: 0.37;
+  }
+}
+
+/* The lattice's origin, and under the hero the frame's light, as the hero leaves it. */
 .od-works-with {
   position: relative;
+  anchor-name: --od-origin;
 }
-.od-works-with::before,
 .od-works-with::after {
   content: "";
   position: absolute;
   z-index: -1;
+  top: -160px;
   left: calc(50% - 50vw);
   width: 100vw;
+  height: 480px;
+  pointer-events: none;
+  background: radial-gradient(
+    45% 140px at 50% 60px,
+    var(--lf-glow-soft),
+    transparent
+  );
+}
+
+/*
+ * The lattice. Under the hero it starts at the hero's strength, where the canvas fades out over
+ * it, and stays clear of the works-with row's first line across the content column while it
+ * fades out more slowly in the page margins (the first, third and fourth masks): muted text there
+ * is at 4.5:1 on the bare canvas. From 56px into the row it settles to the page strength, and it
+ * fades out over the closing section's bottom padding (the second mask).
+ */
+.od-home::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  grid-row: 2;
+  grid-column: 1;
+  inset: -160px 0 0;
   pointer-events: none;
   /* The container's left edge, in the layer's own coordinates. */
   --lf-edge: calc(
     50% - min(50% - var(--od-page-gutter), var(--od-page-max) / 2)
   );
-}
-
-/*
- * Under the hero: the lattice continues under the frame and fades out, with the frame's light
- * beneath it. It starts 160px inside the hero stage, where the canvas fades out over it, and its
- * dots line up with the canvas's (centred, 8.5px above the stage's bottom edge).
- */
-.od-works-with::before {
-  top: -160px;
-  height: 720px;
   background: radial-gradient(
       circle at center,
       var(--lf-dot) 0.75px,
       transparent 1.25px
     )
     50% -0.5px / 16px 16px;
-  /* Clear of the works-with row's text across the content column; longer in the page margins. */
   mask-image:
     linear-gradient(#000, rgb(0 0 0 / 55%) 160px, transparent 196px),
+    linear-gradient(
+      transparent 216px,
+      rgb(0 0 0 / var(--lx-page)) 272px,
+      rgb(0 0 0 / var(--lx-page)) calc(100% - 160px),
+      transparent
+    ),
     linear-gradient(
       90deg,
       #000,
@@ -51,21 +125,220 @@
       #000
     ),
     linear-gradient(#000, rgb(0 0 0 / 55%) 160px, transparent 640px);
-  mask-composite: add, intersect;
+  mask-composite: add, add, intersect;
 }
-.od-works-with::after {
-  top: -160px;
-  height: 480px;
-  background: radial-gradient(
-    45% 140px at 50% 60px,
-    var(--lf-glow-soft),
+
+/*
+ * Lights. A lit section (.od-lit) sets its source (--lx-src: an anchor name on the source's
+ * element; --lx-x when the light centres on another element than the source's middle), the
+ * strength (--lx-k: 1.25 for pillar 01, about 30% of the hero's light) and the reach of the grown
+ * dots (--lx-rx, --lx-ry). The layers end at the last lattice row fully above the source edge, so
+ * no grown dot is cut, and the masks centre there.
+ */
+@supports (anchor-name: --lx) {
+  .od-lit {
+    --lx-mid: rgb(
+      var(--lf-accent) / min(var(--lx-dot-max), var(--lx-mid-a) * var(--lx-k))
+    );
+    --lx-hot: rgb(
+      var(--lf-accent) / min(var(--lx-dot-max), var(--lx-hot-a) * var(--lx-k))
+    );
+  }
+  .od-lit::before,
+  .od-lit::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(
+      anchor(--od-origin top) +
+        round(
+          down,
+          anchor(var(--lx-src) top) - anchor(--od-origin top) - var(--lx-ry) -
+            16px,
+          16px
+        )
+    );
+    bottom: calc(
+      anchor(--od-origin top) -
+        round(down, anchor(--od-origin top) - anchor(var(--lx-src) top), 16px)
+    );
+    left: calc(
+      50% - 8px +
+        round(
+          anchor(var(--lx-x, var(--lx-src)) left) - var(--lx-rx) - 50% + 8px,
+          16px
+        )
+    );
+    right: calc(anchor(var(--lx-x, var(--lx-src)) right) - var(--lx-rx));
+    pointer-events: none;
+    mask-repeat: no-repeat;
+  }
+  .od-lit::before {
+    background: radial-gradient(
+        circle at center,
+        var(--lx-mid) 1px,
+        transparent 1.5px
+      )
+      0 -0.5px / 16px 16px;
+    mask-image: radial-gradient(
+      var(--lx-rx) var(--lx-ry) at 50% 100%,
+      #000,
+      rgb(0 0 0 / 70%) 18%,
+      rgb(0 0 0 / 40%) 38%,
+      rgb(0 0 0 / 18%) 58%,
+      rgb(0 0 0 / 6%) 78%,
+      transparent
+    );
+  }
+  .od-lit::after {
+    background: radial-gradient(
+        circle at center,
+        var(--lx-hot) 1.75px,
+        transparent 2.25px
+      )
+      0 -0.5px / 16px 16px;
+    mask-image: radial-gradient(
+      calc(var(--lx-rx) * 0.5) calc(var(--lx-ry) * 0.55) at 50% 100%,
+      #000,
+      rgb(0 0 0 / 55%) 35%,
+      rgb(0 0 0 / 18%) 65%,
+      transparent
+    );
+  }
+}
+
+/*
+ * A light's glow, on the source's own box (.od-glow), so it starts at the source edge: violet
+ * with grain, rising --lx-gry over --lx-grx each side of --lx-glow-x. It needs no anchors.
+ */
+.od-glow {
+  position: relative;
+}
+.od-glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 100%;
+  left: calc(var(--lx-glow-x, 50%) - var(--lx-grx));
+  width: calc(var(--lx-grx) * 2);
+  height: var(--lx-gry);
+  pointer-events: none;
+  background:
+    var(--lx-grain) 0 0 / 160px 160px,
+    rgb(var(--lf-violet) / calc(var(--lx-glow-a) * var(--lx-k)));
+  mask-image: radial-gradient(
+    var(--lx-grx) var(--lx-gry) at 50% 100%,
+    #000,
+    rgb(0 0 0 / 50%) 35%,
+    rgb(0 0 0 / 16%) 68%,
     transparent
   );
 }
 
+/* Eyebrow squares are small sources of their own, and brighten as their section enters. */
+.od-home :is(.od-section, .od-closing) .od-eyebrow::before {
+  box-shadow: 0 0 6px rgb(var(--lf-violet) / 70%);
+}
+
+/*
+ * Entrance reveal (play-once.tsx): a section's parts fade in and rise 12px in order, at most
+ * five steps apart, and its light comes up from 55%. Only while html.js and the section's
+ * data-motion are set, on screen, without a reduced-motion preference: otherwise everything
+ * shows its final state. Reveals move with transform, so hover lifts (translate) stay separate.
+ */
+.od-works-with li:nth-child(1),
+.od-pillar-text > :nth-child(2),
+.od-runtime > h2,
+.od-section-top > a {
+  --od-reveal-i: 1;
+}
+.od-works-with li:nth-child(2),
+.od-pillar-visual,
+.od-runtime > .od-section-intro,
+.od-example-card:nth-child(1) {
+  --od-reveal-i: 2;
+}
+.od-runtime > .od-runtime-diagram,
+.od-example-card:nth-child(2) {
+  --od-reveal-i: 3;
+}
+.od-runtime > .od-runtime-details,
+.od-example-card:nth-child(3) {
+  --od-reveal-i: 4;
+}
+.od-closing-tabs {
+  --od-reveal-i: 1;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root.js
+    [data-motion]
+    :is(
+      .od-works-with-label,
+      .od-works-with li,
+      .od-pillar-text > *,
+      .od-pillar-visual,
+      .od-runtime > *,
+      .od-section-top > *,
+      .od-example-card,
+      .od-closing-intro,
+      .od-closing-tabs
+    ) {
+    transition:
+      opacity 520ms var(--lx-ease) calc(var(--od-reveal-i, 0) * 70ms),
+      transform 520ms var(--lx-ease) calc(var(--od-reveal-i, 0) * 70ms);
+  }
+  :root.js
+    [data-motion="armed"]
+    :is(
+      .od-works-with-label,
+      .od-works-with li,
+      .od-pillar-text > *,
+      .od-pillar-visual,
+      .od-runtime > *,
+      .od-section-top > *,
+      .od-example-card,
+      .od-closing-intro,
+      .od-closing-tabs
+    ) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  /* Cards keep their hover transitions next to the reveal's. */
+  :root.js [data-motion] .od-example-grid .od-example-card {
+    transition:
+      opacity 520ms var(--lx-ease) calc(var(--od-reveal-i) * 70ms),
+      transform 520ms var(--lx-ease) calc(var(--od-reveal-i) * 70ms),
+      translate 160ms var(--lx-ease),
+      border-color 160ms,
+      box-shadow 160ms;
+  }
+  :root.js .od-lit[data-motion]::before,
+  :root.js .od-lit[data-motion]::after,
+  :root.js [data-motion] :is(.od-glow, .od-closing-card)::before {
+    transition: opacity 700ms ease-out;
+  }
+  :root.js .od-lit[data-motion="armed"]::before,
+  :root.js .od-lit[data-motion="armed"]::after,
+  :root.js [data-motion="armed"] :is(.od-glow, .od-closing-card)::before {
+    opacity: 0.55;
+  }
+  :root.js [data-motion] .od-eyebrow::before {
+    transition:
+      opacity 300ms ease-out 360ms,
+      box-shadow 300ms ease-out 360ms;
+  }
+  :root.js [data-motion="armed"] .od-eyebrow::before {
+    opacity: 0.6;
+    box-shadow: none;
+  }
+}
+
 @media (forced-colors: active) {
-  .od-works-with::before,
-  .od-works-with::after {
+  .od-home::before,
+  .od-works-with::after,
+  .od-lit::before,
+  .od-lit::after,
+  .od-glow::before {
     display: none;
   }
 }

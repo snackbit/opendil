@@ -3,7 +3,9 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import { CardSpotlight } from "./card-spotlight";
 import { ExampleCapture, type CaptureId } from "./example-capture";
+import { PlayOnce } from "./play-once";
 import "./sections.css";
+import "./examples.css";
 
 interface ExampleCard {
   id: CaptureId;
@@ -40,7 +42,11 @@ const cards: readonly ExampleCard[] = [
 /** Screenshots of three playground examples, each linking to its live version. */
 export function ExampleCards() {
   return (
-    <section className="od-section od-examples od-container" id="examples">
+    <PlayOnce
+      as="section"
+      className="od-section od-examples od-container od-lit"
+      id="examples"
+    >
       <div className="od-section-top">
         <div>
           <div className="od-eyebrow">EXAMPLE SURFACES</div>
@@ -51,7 +57,7 @@ export function ExampleCards() {
           </p>
         </div>
         <Link className="od-text-link" href="/demo/deployment/">
-          Explore the examples ↗
+          Explore the examples <span aria-hidden="true">↗</span>
         </Link>
       </div>
       <CardSpotlight>
@@ -71,11 +77,13 @@ export function ExampleCards() {
               </span>
               <h3>{title}</h3>
               <p>{description}</p>
-              <span className="od-text-link">Open this example ↗</span>
+              <span className="od-text-link">
+                Open this example <span aria-hidden="true">↗</span>
+              </span>
             </div>
           </Link>
         ))}
       </CardSpotlight>
-    </section>
+    </PlayOnce>
   );
 }
