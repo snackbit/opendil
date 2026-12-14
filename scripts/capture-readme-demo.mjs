@@ -8,7 +8,7 @@ import { chromium, expect } from "@playwright/test";
 // production server (`npm run build`, then `npm run start -w @opendil/site`).
 const baseURL = process.env.DIL_BASE_URL ?? "http://127.0.0.1:3101/";
 const output = resolve("docs/dil-assets/streaming-demo.gif");
-const viewport = { width: 1280, height: 900 };
+const viewport = { width: 1280, height: 1100 };
 try {
   if (!(await fetch(baseURL)).ok) throw new Error("HTTP error");
 } catch {

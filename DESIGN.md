@@ -18,10 +18,10 @@ Design keywords: **open, composable, structured, precise, approachable, develope
 
 1. **Show the interface, not an illustration of it.** Product demos, real UI outputs, source snippets, and inspector views are the primary imagery.
 2. **One accent, intentional use.** Violet identifies brand and primary action; neutral colors do most of the work.
-3. **Borders before shadows.** Structure comes from spacing, surface contrast, and 1px rules. Only high-level product previews float; the selected segment of a segmented control is the one small raised element.
+3. **Borders before shadows.** Structure comes from spacing, surface contrast, and 1px rules. Only high-level product previews float; the selected segment of a segmented control is the one small raised element. Glass is a material for chrome that sits over content (header, search, popovers), not a card style.
 4. **Code and rendered UI are equal citizens.** Show source and result together wherever possible.
 5. **Dense where useful, spacious where explanatory.** Documentation and developer tools are compact; marketing headlines and product showcases breathe.
-6. **OpenDIL is not the theme of its output.** Brand styles belong to the site and shell; embedded/generated interfaces may use their own tokens, palettes, and component vocabulary.
+6. **OpenDIL is not the theme of its output.** Brand styles belong to the site and shell; embedded/generated interfaces may use their own tokens, palettes, and component vocabulary. The renderer accepts an independent theme; site demos default to the site's appearance until a visitor picks one.
 7. **Accessible by default.** Color is never the sole state indicator; focus, keyboard, semantics, and reduced-motion support are required.
 
 ### Design synthesis
@@ -32,7 +32,7 @@ Design keywords: **open, composable, structured, precise, approachable, develope
 | Drizzle ORM | Practical bordered cards, compact UI density, docs-first information architecture, terminal/code surfaces | Mascot-driven visual identity, handwritten annotations as core typography                |
 | Lightdash   | Modern geometric hero typography, deliberate violet, pixel pattern, clear interactive hierarchy           | Frequent heavy shadows, oversized pills on all controls, uncontrolled large display text |
 
-**Decision:** OpenDIL uses a **near-white canvas, cool-ink text, electric violet accent, 8px functional radii, geometric display sans, Inter body, and IBM Plex Mono code**. A quiet 16px construction grid and sparse violet pixels reference the underlying layout system without decorating every surface.
+**Decision:** OpenDIL uses an **off-white canvas in light and a near-black, OLED-leaning canvas in dark, cool-ink text, electric violet accent, 8px functional radii, geometric display sans, Inter body, and IBM Plex Mono code**. Chrome over content is glass; showcased workbenches sit in an opaque double-edge frame. A 16px dot lattice and violet light that rises from the live demo reference the underlying layout system.
 
 ---
 
@@ -56,12 +56,13 @@ Supporting line: _“An open, declarative foundation for interactive AI-generate
 
 ### Signature visual motif
 
-**The Composition Grid** is a sparse, orthogonal grid of small squares. Individual squares represent declarative components assembled into a responsive interface.
+**The Light Field** is a 16px dot lattice lit by violet light that rises from the live demo's frame.
 
-- Grid rhythm: **16px** in hero/illustrative regions, with optional 8px subdivisions in technical diagrams.
-- Stroke: neutral border at low opacity, never darker than component borders.
-- Pixel tiles: 4–12px squares in violet and two lilac tints, used once per major marketing page or inside a hero diagram.
-- Maximum one prominent ornamental motif per viewport; never behind a paragraph or an active form.
+- **Hero:** a WebGL2 field behind the text band (`apps/site/components/home/field/`). The stream drives it: the frame's top edge lights with the received share, a spot follows the write head, ripples cross the lattice and dots near the source merge briefly into token dashes. At rest the light settles into a still halo and the render loop stops. Quiet, present and bold presets live in `field-presets.ts`; `FIELD_INTENSITY` selects one (present ships).
+- **Light theme:** ink dots on paper with a lilac wash and a violet-tinted frame shadow, designed in its own right rather than as a faded dark theme.
+- **Below the hero:** the lattice continues as one page-level CSS layer at low strength. Light rises only from component edges (a code pane, the runtime diagram card, the closing card), never from a free-standing line or a glow parked beside text. Brightness steps down the page and comes back at the closing card, which bookends the hero.
+- **Text first:** light is capped behind the headline and paragraph so contrast holds at every moment of the stream (paragraph ≥ 7:1, headline ≥ 4.5:1 on the grey line); the field is masked behind text and controls on phones.
+- **Fallbacks:** a CSS poster without WebGL2, under Save-Data, forced colours and print; one still frame under reduced motion and below 768px.
 - In documentation, replace ornament with actual diagrams, rendered examples, component trees, or code.
 
 ---
@@ -72,28 +73,26 @@ Semantic names are canonical. Avoid exporting Zed-, Drizzle-, or Lightdash-speci
 
 ### Light theme (default)
 
-| Token                 | Value     | Role                                      |
-| --------------------- | --------- | ----------------------------------------- |
-| `--od-canvas`         | `#FFFFFF` | Page background                           |
-| `--od-surface`        | `#FFFFFF` | Cards, inputs, toolbar surfaces           |
-| `--od-surface-subtle` | `#F6F7F9` | Sections, docs sidebars, code surrounds   |
-| `--od-surface-muted`  | `#EEF0F4` | Inset areas, pressed neutrals             |
-| `--od-text`           | `#252838` | Primary copy and headings                 |
-| `--od-text-secondary` | `#565E70` | Explanations and secondary controls       |
-| `--od-text-muted`     | `#70798A` | Captions, timestamps, optional metadata   |
-| `--od-border`         | `#E1E5EC` | 1px structural borders                    |
-| `--od-border-strong`  | `#C8CED9` | Control and hover outlines                |
-| `--od-accent`         | `#5E4CFF` | Brand symbol, filled CTA, active controls |
-| `--od-accent-hover`   | `#4935E8` | Primary CTA hover                         |
-| `--od-accent-pressed` | `#3725BB` | Primary CTA pressed                       |
-| `--od-accent-soft`    | `#F0EEFF` | Selected and accent-tinted surfaces       |
-| `--od-accent-border`  | `#CDC7FF` | Accent outline                            |
-| `--od-link`           | `#4935D0` | Readable inline links on white            |
-| `--od-terminal`       | `#1B1D29` | Dark source/editor demonstrations         |
-| `--od-terminal-text`  | `#E2E5F0` | Terminal/code foreground                  |
-| `--od-focus`          | `#5E4CFF` | Keyboard focus ring                       |
+| Token                 | Value      | Role                                        |
+| --------------------- | ---------- | ------------------------------------------- |
+| `--od-canvas`         | `#FAFAFB`  | Page background; white surfaces lift off it |
+| `--od-surface`        | `#FFFFFF`  | Cards, inputs, toolbar surfaces             |
+| `--od-surface-subtle` | `#F1F2F5`  | Sections, docs sidebars, code surrounds     |
+| `--od-surface-muted`  | `#E8EAEF`  | Inset areas, pressed neutrals               |
+| `--od-text`           | `#252838`  | Primary copy and headings                   |
+| `--od-text-secondary` | `#565E70`  | Explanations and secondary controls         |
+| `--od-text-muted`     | `#626A7C`  | Captions; ≥ 4.5:1 on every surface          |
+| `--od-border`         | ink at 10% | 1px structural borders                      |
+| `--od-border-strong`  | `#848B9A`  | Control outlines; ≥ 3:1                     |
+| `--od-accent`         | `#5E4CFF`  | Brand symbol, active controls, light        |
+| `--od-accent-hover`   | `#4935E8`  | Accent hover                                |
+| `--od-accent-pressed` | `#3725BB`  | Accent pressed                              |
+| `--od-accent-soft`    | `#EBE8FF`  | Selected and accent-tinted surfaces         |
+| `--od-accent-border`  | `#CDC7FF`  | Accent outline                              |
+| `--od-link`           | `#4935D0`  | Readable inline links                       |
+| `--od-focus`          | `#5E4CFF`  | Keyboard focus ring                         |
 
-The accent is chosen from Lightdash; the structural neutrals combine Zed's clarity with Drizzle's low-chrome workbench. It is a **new OpenDIL palette**, not a direct reproduction of any one reference.
+Adjacent surfaces differ by at least 1.06:1 so steps stay visible. `apps/site/components/site/tokens.css` is the source of truth for every value in this section.
 
 ### Semantic feedback colors
 
@@ -110,28 +109,38 @@ For alerts, pair icon + text + state color. Use light tinted fills sparingly and
 
 ### Dark theme
 
-| Token                 | Value     | Role                                |
-| --------------------- | --------- | ----------------------------------- |
-| `--od-canvas`         | `#12141C` | Page background                     |
-| `--od-surface`        | `#1B1E29` | Cards and controls                  |
-| `--od-surface-subtle` | `#232735` | Sidebar and inset surfaces          |
-| `--od-surface-muted`  | `#2D3242` | Pressed/muted surfaces              |
-| `--od-text`           | `#F1F2F8` | Primary text                        |
-| `--od-text-secondary` | `#B8BECE` | Supporting text                     |
-| `--od-text-muted`     | `#979FB3` | Tertiary text                       |
-| `--od-border`         | `#34394A` | Structural border                   |
-| `--od-border-strong`  | `#4D5469` | Hover/control outlines              |
-| `--od-accent`         | `#A79CFF` | Accessible accent for dark surfaces |
-| `--od-accent-hover`   | `#BDB5FF` | Hover accent                        |
-| `--od-accent-pressed` | `#D0CAFF` | Pressed accent                      |
-| `--od-accent-soft`    | `#302A55` | Selected accent surface             |
-| `--od-accent-border`  | `#6559AD` | Accent outline                      |
-| `--od-link`           | `#B2A9FF` | Inline links                        |
-| `--od-terminal`       | `#10121A` | Deeper code surface                 |
-| `--od-terminal-text`  | `#E2E5F0` | Code foreground                     |
-| `--od-focus`          | `#B2A9FF` | Keyboard focus ring                 |
+The dark theme leans OLED: a near-black canvas with surfaces stepped by hairlines rather than by grey fills.
 
-**Important:** In dark mode, use dark ink text (`#12141C`) on light-violet filled primary buttons. Do **not** reuse white-on-light-violet button text. Verify actual contrast in implementation for every component and status pairing.
+| Token                 | Value       | Role                                |
+| --------------------- | ----------- | ----------------------------------- |
+| `--od-canvas`         | `#07080B`   | Page background                     |
+| `--od-surface`        | `#0D0F14`   | Cards and controls                  |
+| `--od-surface-subtle` | `#12141A`   | Sidebar, editors and inset surfaces |
+| `--od-surface-muted`  | `#1A1D25`   | Pressed/muted surfaces              |
+| `--od-text`           | `#F2F3F7`   | Primary text                        |
+| `--od-text-secondary` | `#B4B9C8`   | Supporting text                     |
+| `--od-text-muted`     | `#8B92A5`   | Tertiary text                       |
+| `--od-border`         | white at 8% | Structural border                   |
+| `--od-border-strong`  | `#626A7E`   | Control outlines; ≥ 3:1             |
+| `--od-accent`         | `#A79CFF`   | Accessible accent for dark surfaces |
+| `--od-accent-hover`   | `#BDB5FF`   | Hover accent                        |
+| `--od-accent-pressed` | `#D0CAFF`   | Pressed accent                      |
+| `--od-accent-soft`    | `#1B1836`   | Selected accent surface             |
+| `--od-accent-border`  | `#6559AD`   | Accent outline                      |
+| `--od-link`           | `#B2A9FF`   | Inline links                        |
+| `--od-focus`          | `#B2A9FF`   | Keyboard focus ring                 |
+
+The output pane keeps the renderer's own dark canvas (`#171717`) as the deliberately lit side of a showcase. Status colours lighten in dark (`tokens.css`). **Important:** on light-violet fills use dark ink text (`--od-on-accent`, `#07080B`), never white. Verify actual contrast for every component and status pairing.
+
+### Glass
+
+Glass is translucent fill + `blur(20px) saturate(160%)` + a hairline + an inset top highlight (`--od-glass-*`, `components/site/glass.css`).
+
+- **Fill alpha** is at least 0.80 in dark and 0.88 in light so header text stays ≥ 4.5:1 over opposite-theme content; palettes that hold muted text (search, docs drawer, table-of-contents popover) use 0.92.
+- **Glass edge** is the hairline and highlight with a 3–4% fill and no blur: buttons, cards, code-block headers, the demo toolbar.
+- **Where:** blurred glass for the header, search palette, docs drawer, table-of-contents popover, the install pill and the closing card. Panes, body, sidebar, settings popovers, menus that open over streaming panes and generated output stay opaque.
+- **The header** carries `backdrop-filter` itself; a `::before` blur layer stops blurring once the element has a `view-transition-name`.
+- **Fallbacks:** solid fills without `backdrop-filter`, under `prefers-reduced-transparency` and `prefers-contrast: more`; real borders and no filters under `forced-colors`.
 
 ### Color-use proportions
 
@@ -212,10 +221,11 @@ The **8px radius is the default**. Do not mix Zed's universal 2px, Drizzle's 8px
 ### Borders & elevation
 
 - Default card: `1px solid var(--od-border)`, no shadow.
-- Hover: stronger border, subtle surface tint; no jumpy elevation.
-- Floating menus: border + `0 8px 24px rgba(27,29,41,.10)`.
-- Large product showcase: `0 24px 60px rgba(27,29,41,.12)` on light surfaces.
-- Selected segment in a segmented control: `--od-shadow-raised` (`0 1px 2px rgba(27,29,41,.12)` plus a 0.5px hairline ring).
+- Hover: stronger border, subtle surface tint; landing cards may lift 2px with a violet edge and a 24px-capped violet shadow.
+- **Light elevation:** two soft layers, a tight contact shadow and a wide ambient one (`--od-shadow-raised`, `--od-shadow-overlay`, `--od-shadow-showcase`).
+- **Dark elevation:** black shadows vanish on a near-black canvas, so elevation is a hairline plus an inset top highlight; drop shadows only separate overlays from lighter content.
+- **Showcase frame** (`components/site/frame.css`, `.od-frame`): an opaque 8px bezel (4px under 768px) with radius 20 (16) around the 12px workbench, whose own border is the second edge. Used by the landing demo, the playground and docs live examples.
+- Selected segment in a segmented control: `--od-shadow-raised`.
 - Avoid shadows on other nested controls, every feature card, or decorative tiles.
 
 ### Responsive breakpoints
@@ -235,6 +245,7 @@ The **8px radius is the default**. Do not mix Zed's universal 2px, Drizzle's 8px
 
 - Background: `--od-accent`; text: white in light theme.
 - Dark theme: light-violet accent fill with dark ink text.
+- The landing hero's primary action is a neutral high-contrast fill instead (ink on light, near-white on dark), because the violet there belongs to the light field and the stream.
 - Inter 14px / 500; 8px radius; 10px 16px padding; min-height 40px.
 - Hover/pressed use dedicated accent tokens; disabled uses neutral surfaces.
 - At most one visually dominant primary action per _local decision region_, not one per entire long page.
@@ -298,7 +309,9 @@ All interactive controls require visible `:focus-visible`, accessible names, and
 
 ### Code blocks
 
-- Documentation default: `--od-surface-subtle` fill, 1px border, 8px radius.
+- Documentation default: `--od-surface-subtle` fill, 1px border, 8px radius, glass edge on the header.
+- Docs highlighting uses `github-light-default` and `github-dark-default` with DIL tokens in the editor palette (`monaco-setup.ts`); every token is ≥ 4.5:1 on the code surface in both themes.
+- Show formatted source: one attribute or property per line where a line would be long, two-space indentation, never soft-wrapped mid-tag. Catalog and docs samples stay within 80 characters and the landing hero's featured examples within 55 (unit tests enforce both).
 - Site editors follow the active light/dark shell theme, with 12px showcase frames and compact chrome. Do not leave a dark editor inside a light-themed shell.
 - IBM Plex Mono 13px, line-height 1.6; visible language label; working copy control.
 - Highlight code semantically and accessibly. The syntax palette is **content styling**, not a second brand palette.
@@ -326,15 +339,16 @@ The centerpiece of the site and developer experience.
 
 Visual rules:
 
-- Parent frame: 12px radius, 1px border, soft shadow only on high-level promotional showcase.
+- Parent frame: 12px radius, 1px border, inside the shared double-edge showcase frame (see Borders & elevation).
 - Toolbar: 44–48px, neutral with hairline bottom border.
-- Source panel: locally bundled Monaco with DIL syntax, site-matched colors, and muted line numbers. The landing showcase displays upcoming source at 0.3 opacity and received source at full opacity. Demo edits apply automatically; editor controls stay out of its footer.
+- Source panel: locally bundled Monaco with DIL syntax, site-matched colors, and muted line numbers in the playground and docs. The landing hero uses a static highlighted source view instead (`components/home/source/`, packed token runs built at build time, native scrolling), which keeps Monaco's 2.3MB chunk and its layout shift off the landing page; it shows received source at full opacity and upcoming source at 0.3, follows the tail unless the reader scrolls, and honours "Follow streaming content". Demo edits apply automatically; editor controls stay out of its footer.
 - Render panel: white, deliberately unbranded content canvas with optional dotted guide grid **outside** generated UI bounds.
 - Separator: 1px border or accessible draggable splitter.
 - Status bar: parse/render state, errors, and duration only when measured. Never fabricate latency or success claims.
 - Playback controls share an animation speed, Pause/Resume, Replay, and Finish/Reset toolbar. Settings use compact segmented controls; editable examples also expose Run and auto-run.
 - Documentation examples use the same split source and preview pattern, with their label outside the frame and no extra surrounding card.
 - Animations between code and render should be restrained, fast, and disabled under reduced-motion preference.
+- **Landing hero only:** the frame's top edge carries the stream light (tapered at both ends) in place of the visible 3px progress bar, which stays for assistive technology; the toolbar collapses to labelled icon buttons on phones; at rest the output returns to its top so its controls are what a visitor sees.
 
 ### B. Component Tree / Inspector
 
@@ -360,6 +374,7 @@ Visual rules:
 - Prefer scoping, CSS isolation, or documented theme contracts to prevent leakage.
 - Generated component spacing, typography, and colors may differ from marketing-shell defaults.
 - The shell controls inspector/toolbar affordances; the rendered region controls its own interface appearance.
+- **Site demos follow the site appearance by default:** appearance and primary colour are each `chosen ?? site default`, the package's own primary for that appearance (`#202020` light, `#EEEEEE` dark); a visitor's choice wins and Reset returns to following. The renderer itself still accepts any theme.
 - Validate generated interaction states independently from the shell theme.
 
 ---
@@ -368,14 +383,16 @@ Visual rules:
 
 ### Marketing Home
 
-1. **Navigation** — 64px height; OpenDIL logo left; Docs, Playground, Examples, GitHub where actual destinations exist; one primary `Get started` action.
-2. **Hero** — Left-aligned Space Grotesk display headline; short explanatory paragraph; primary + secondary CTA; sparse Composition Grid on the right. Target width 1200px.
-3. **Live product preview** — Large source/render playground visual occupying most of content width; ideally interactive.
-4. **Core pillars** — Three borderless text-led columns: composability, transparency, interactivity (treat as positioning, validate exact feature claims).
-5. **How it works** — Explicit step sequence: provide declarative output → parse/validate → render interactive UI. Adapt to real architecture.
-6. **Examples** — Real visual outputs with links to source.
-7. **Open source section** — Repository, contribution path, license, and community links; only real metrics if fetched.
-8. **Footer** — Documentation, repository, examples, release notes, license, accessibility.
+1. **Navigation** — 64px full-width sticky glass header; wordmark, Home, Playground, Docs, GitHub, theme toggle.
+2. **Hero** — Two-column text band from 1024px (headline and status pill left; paragraph, primary and ghost CTA and install pill right), a centred stack from 768px, and a single column on phones; the framed live demo below it fits the first viewport at 1280×900, 1440×790 and 1280×720 and streams on load. The light field sits behind the band.
+3. **Works with** — Links to the shipped example apps.
+4. **Pillars** — Three ruled rows, no ordinal numbers: a real React snippet with a meter that reads the hero stream; a short DIL snippet beside its own live render (the one extra renderer on the page, mounted when scrolled into view); the `mode` prop and isolation.
+5. **Under the hood** — "Only the new chunk is parsed." with a diagram that plays once on entry and three ruled detail cells.
+6. **Examples** — Three theme-aware captures linking to runnable demos.
+7. **Closing card** — "Add OpenDIL to your project": the two-line install, a "For agents" tab with a copyable prompt, licence and version.
+8. **Footer** — A ruled two-column colophon.
+
+Sections reveal once on entry and are fully visible without JavaScript or under reduced motion. Copy states only what the product does today.
 
 ### Documentation
 
@@ -406,9 +423,12 @@ Visual rules:
 
 - Hover transitions: 120–160ms ease-out for color/border/background.
 - Panels and overlays: 160–220ms; no spring bounce by default.
-- No perpetually moving background ornament; no animated gradient.
+- **Motion is bound to real state and comes to rest.** The hero field animates only while a stream runs (and a short decay after it), stops when paused, hidden or scrolled away, and holds a still at rest. No perpetual ornament, no animated gradient.
+- **Route transitions** (View Transitions, `components/site/motion/`): only header section links carry the `od-route` type; the old page leaves in 120ms and the new one rises 8px over 220ms while the header stays put. Untyped navigations, back/forward, cold loads and lazily mounted examples switch instantly.
+- **Theme reveal:** a 380ms circle grows from the toggle; instant under reduced motion or without the API.
+- **Section reveal:** 12px rise over 520ms, children staggered 70ms (at most four), once per section.
 - Demonstrate generative changes through **actual UI state** rather than decorative fake typing loops.
-- Respect `prefers-reduced-motion: reduce`: disable transforms and nonessential animation.
+- Respect `prefers-reduced-motion: reduce`: disable transforms, view transitions and nonessential animation, and show final states.
 - Loading should communicate real task progress where possible; fall back to a restrained skeleton only when appropriate.
 - Keyboard and screen reader operations must work without hover.
 
@@ -431,117 +451,7 @@ Visual rules:
 
 The following are **shell and documentation defaults**. The OpenDIL renderer must be able to accept an independent theme.
 
-```css
-:root {
-  color-scheme: light;
-
-  /* Fonts */
-  --od-font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --od-font-body: "Inter", system-ui, sans-serif;
-  --od-font-code: "IBM Plex Mono", ui-monospace, monospace;
-
-  /* Light theme */
-  --od-canvas: #ffffff;
-  --od-surface: #ffffff;
-  --od-surface-subtle: #f6f7f9;
-  --od-surface-muted: #eef0f4;
-  --od-text: #252838;
-  --od-text-secondary: #565e70;
-  --od-text-muted: #70798a;
-  --od-border: #e1e5ec;
-  --od-border-strong: #c8ced9;
-  --od-accent: #5e4cff;
-  --od-accent-hover: #4935e8;
-  --od-accent-pressed: #3725bb;
-  --od-accent-soft: #f0eeff;
-  --od-accent-border: #cdc7ff;
-  --od-link: #4935d0;
-  --od-terminal: #1b1d29;
-  --od-terminal-text: #e2e5f0;
-  --od-focus: #5e4cff;
-  --od-on-accent: #ffffff;
-
-  /* Status */
-  --od-success: #16794b;
-  --od-warning: #9a5b00;
-  --od-danger: #c02d3a;
-  --od-info: #235eb5;
-
-  /* Spacing */
-  --od-space-1: 4px;
-  --od-space-2: 8px;
-  --od-space-3: 12px;
-  --od-space-4: 16px;
-  --od-space-5: 20px;
-  --od-space-6: 24px;
-  --od-space-8: 32px;
-  --od-space-10: 40px;
-  --od-space-12: 48px;
-  --od-space-16: 64px;
-  --od-space-20: 80px;
-  --od-space-24: 96px;
-
-  /* Shape */
-  --od-radius-xs: 4px;
-  --od-radius-sm: 6px;
-  --od-radius-md: 8px;
-  --od-radius-lg: 12px;
-  --od-radius-full: 999px;
-
-  /* Layout */
-  --od-page-max: 1200px;
-  --od-docs-max: 1920px;
-  --od-page-gutter: 24px;
-  --od-border-width: 1px;
-  --od-shadow-raised:
-    0 1px 2px rgba(27, 29, 41, 0.12), 0 0 0 0.5px rgba(27, 29, 41, 0.06);
-  --od-shadow-overlay: 0 8px 24px rgba(27, 29, 41, 0.1);
-  --od-shadow-showcase: 0 24px 60px rgba(27, 29, 41, 0.12);
-}
-
-[data-od-theme="dark"] {
-  color-scheme: dark;
-  --od-canvas: #12141c;
-  --od-surface: #1b1e29;
-  --od-surface-subtle: #232735;
-  --od-surface-muted: #2d3242;
-  --od-text: #f1f2f8;
-  --od-text-secondary: #b8bece;
-  --od-text-muted: #979fb3;
-  --od-border: #34394a;
-  --od-border-strong: #4d5469;
-  --od-accent: #a79cff;
-  --od-accent-hover: #bdb5ff;
-  --od-accent-pressed: #d0caff;
-  --od-accent-soft: #302a55;
-  --od-accent-border: #6559ad;
-  --od-link: #b2a9ff;
-  --od-terminal: #10121a;
-  --od-terminal-text: #e2e5f0;
-  --od-focus: #b2a9ff;
-  --od-on-accent: #12141c;
-  --od-shadow-raised:
-    0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --od-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.28);
-  --od-shadow-showcase: 0 24px 60px rgba(0, 0, 0, 0.32);
-}
-
-@media (max-width: 639px) {
-  :root {
-    --od-page-gutter: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-```
+The tokens live in `apps/site/components/site/tokens.css` (palettes, glass, elevation, Fumadocs mapping); materials in `glass.css` and `frame.css`, motion in `motion.css`, all beside it. This document describes them; the files are the values.
 
 ### Implementation examples
 
@@ -646,12 +556,12 @@ Keep the theme bridge optional. The system is framework-agnostic; CSS variables 
 
 ### Hero specification
 
-- Eyebrow (optional): 12px mono, neutral, such as `OPEN SOURCE · GENERATIVE UI`.
-- H1: `Generative interfaces` / `For your agents` at display size; 2–3 lines maximum.
-- Supporting text: concise and concrete, 18px body; maximum 60 characters per line.
-- Primary CTA: `Open playground` (only if available); secondary: `Read documentation`.
-- Right/below: composed interface diagram or authentic split source/render preview; faint 16px construction lines outside the rendered UI.
-- No hero mascot, stock photography, gradient blobs, or multiple competing CTA colors.
+- H1: `Generative interfaces` / `For your agents`, display size, second line in secondary grey.
+- Status pill under the headline: `Open source · Apache 2.0 · React 19` (hidden on phones and short viewports).
+- Supporting text: one concrete sentence that expands DIL (Dynamic Interface Language).
+- Primary CTA `Open playground` (neutral fill), secondary `Read the docs` (ghost), and a glass install pill whose disclosure reveals the second command without moving the frame.
+- Below: the real streaming source-to-interface demo in the showcase frame, captioned "Not a recording. Drag the slider while it streams."
+- Behind: the light field. No mascot, stock photography, gradient blobs, or competing CTA colours.
 
 ### Feature block
 
@@ -659,7 +569,7 @@ Three columns with titles in Space Grotesk 24px and Inter 14–16px descriptions
 
 ### Code + preview showcase
 
-A 1200px-wide framed view with source editor, live preview, and a small `Source / Preview` tab fallback for narrow screens. Use actual example code and rendered output. Dark terminal and white preview create the key visual contrast.
+A 1200px-wide framed view with source editor, live preview, and a small `Source / Preview` tab fallback for narrow screens. Use actual example code and rendered output. Source and preview follow the site theme.
 
 ---
 
@@ -671,7 +581,7 @@ A 1200px-wide framed view with source editor, live preview, and a small `Source 
 - Show authentic DIL-like source **next to its rendered interface**.
 - Give standard components 8px radii and structural 1px borders.
 - Use Space Grotesk for large headings, Inter for UI, IBM Plex Mono for code.
-- Use sparse technical grid/pixel geometry around hero demos only.
+- Light the page from components: the hero frame, a pane edge, a card edge.
 - Preserve readable typography and clear keyboard/focus states.
 - Keep the rendered output theme independent of the OpenDIL shell.
 - Prefer honest implementation screenshots and real project data over invented social proof.
@@ -682,7 +592,8 @@ A 1200px-wide framed view with source editor, live preview, and a small `Source 
 - Use all three source brands' font treatments simultaneously.
 - Decorate with raindrop mascots, handwritten annotation, generic AI stars, or stock photos.
 - Apply shadows to every card or rounded pill styling to every button.
-- Render every section on a visible grid background.
+- Park a free-floating glow beside text, or cut an effect off at a container or viewport edge.
+- Use decorative ordinal numbers (01, 02, 03) as section markers.
 - Force OpenDIL branding onto third-party generated UIs.
 - Claim unsupported features, benchmarks, download counts, or GitHub stars.
 - Use a dark code panel as an excuse for unreadable small text.
@@ -691,7 +602,7 @@ A 1200px-wide framed view with source editor, live preview, and a small `Source 
 
 ## 14. Prompt for Design & Coding Agents
 
-> Design and build an interface for **OpenDIL**, an open-source generative UI workbench. Follow `DESIGN.md` as the visual source of truth. Use near-white backgrounds (`#FFFFFF`), cool ink text (`#252838`), structural hairlines (`#E1E5EC`), and a single violet brand accent (`#5E4CFF`). Typography: Space Grotesk for display headings, Inter for body/UI, IBM Plex Mono for code. Use an 8px default radius, 12px for showcase frames, a 4px spacing base, and 1200px maximum content width. Prioritize authentic source-to-render previews, clearly separated code and rendered interface regions, restrained 16px grid/pixel motifs, neutral bordered cards, accessible focus states, and fluid responsive layouts. Default to little or no shadow except on floating overlays and flagship showcases. Do not use gradients, mascots, stock imagery, generic AI sparkle visuals, or multiple vivid accent colors. **Keep OpenDIL shell styles separate from the themes of generated output.** Respect light/dark modes and reduced motion. Use only real product claims and working UI controls.
+> Design and build an interface for **OpenDIL**, an open-source generative UI workbench. Follow `DESIGN.md` as the visual source of truth. Use an off-white canvas (`#FAFAFB`) in light and a near-black canvas (`#07080B`) in dark, cool ink text (`#252838`), hairline borders, and a single violet brand accent (`#5E4CFF`, `#A79CFF` on dark). Typography: Space Grotesk for display headings, Inter for body/UI, IBM Plex Mono for code. Use an 8px default radius, 12px for showcase frames, a 4px spacing base, and 1200px maximum content width. Prioritize authentic source-to-render previews, clearly separated code and rendered interface regions, restrained 16px grid/pixel motifs, neutral bordered cards, accessible focus states, and fluid responsive layouts. Default to little or no shadow except on floating overlays and flagship showcases; use glass only for chrome over content. Violet light comes from the live demo and component edges, never from free-floating blobs. Do not use mascots, stock imagery, generic AI sparkle visuals, or multiple vivid accent colors. **Keep OpenDIL shell styles separate from the themes of generated output.** Respect light/dark modes and reduced motion. Use only real product claims and working UI controls.
 
 ---
 
@@ -710,9 +621,9 @@ This design is a deliberate synthesis of three supplied inspiration documents:
 | Zed 2px vs Drizzle 8px vs Lightdash 8/12px radii              | Default 8px, 12px for large previews, 4px chips                   |
 | Zed serif vs Drizzle Inter vs Lightdash Britti                | Space Grotesk display + Inter body + IBM Plex Mono code           |
 | Zed blue vs Drizzle cobalt vs Lightdash violet                | One violet `#5E4CFF`; purple/blue status colors are semantic only |
-| Zed gray grid canvas vs Drizzle cloud vs Lightdash white      | White canvas, subtle-gray panels, sparse grid motif               |
+| Zed gray grid canvas vs Drizzle cloud vs Lightdash white      | Off-white / near-black canvas, dot lattice lit from the live demo |
 | Zed ultra-compact vs Drizzle compact vs Lightdash comfortable | Compact tooling, comfortable marketing/docs                       |
 | No shadows vs Lightdash layered shadows                       | Borders by default; shadows only for overlays/hero showcase       |
-| Mascot/handwriting vs pixel motif vs blueprint texture        | Composition Grid and sparse modular pixel tiles                   |
+| Mascot/handwriting vs pixel motif vs blueprint texture        | Light Field: dot lattice and violet light from the live demo      |
 
 **Product assumption:** This document defines OpenDIL's proposed brand and visual language. It does not verify its current API, implementation, project status, license, or feature inventory. Replace suggested labels and flows with the repository's actual behavior during implementation.

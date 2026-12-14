@@ -1,4 +1,4 @@
-/* DESIGN.md section 11: shell and documentation tokens. Generated interfaces keep their own theme. */
+/* DESIGN.md sections 3 and 5: shell and documentation tokens. Site demos follow the site appearance by default. */
 /*
  * --od-canvas and --od-surface stay opaque: Fumadocs, the renderer shell (ShellScope) and tests
  * read them as solid colours. Translucency lives only in the --od-glass-* tokens (glass.css).

@@ -10,7 +10,7 @@ import { ExampleCards } from "@/components/home/sections/example-cards";
 import { Pillars } from "@/components/home/sections/pillars";
 import { RuntimeOverview } from "@/components/home/sections/runtime-overview";
 import { WorksWith } from "@/components/home/sections/works-with";
-import charts from "@/components/home/assets/charts.png";
+import ogHome from "@/components/home/assets/og-home.png";
 import { PageTransition } from "@/components/site/motion/page-transition";
 
 const title = "OpenDIL — Generative interfaces for your agents";
@@ -36,10 +36,10 @@ export const metadata: Metadata = {
     url: pageUrl,
     images: [
       {
-        url: charts.src,
-        width: charts.width,
-        height: charts.height,
-        alt: "Charts rendered by OpenDIL",
+        url: ogHome.src,
+        width: ogHome.width,
+        height: ogHome.height,
+        alt: "The OpenDIL landing page: DIL source streaming beside the interface it renders",
       },
     ],
   },
