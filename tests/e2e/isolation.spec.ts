@@ -300,13 +300,19 @@ test("the frame announces its version and matching assets start without warnings
 test("a short message sizes its frame to the content without a reserved minimum", async ({
   page,
 }) => {
-  // Record every height the host gives a frame, to catch 400 → 200 style jumps.
+  // Record every height the host gives each frame, to catch 400 → 200 style
+  // jumps. The playground's previous document has its own frame, which a slow
+  // machine may size before the message replaces it.
   await page.addInitScript(() => {
-    const heights: number[] = [];
+    const heights = new WeakMap<Element, number[]>();
     Reflect.set(window, "frameHeights", heights);
     new MutationObserver(() => {
-      for (const frame of document.querySelectorAll("iframe"))
-        if (frame.style.height) heights.push(parseFloat(frame.style.height));
+      for (const frame of document.querySelectorAll("iframe")) {
+        if (!frame.style.height) continue;
+        const list = heights.get(frame) ?? [];
+        list.push(parseFloat(frame.style.height));
+        heights.set(frame, list);
+      }
     }).observe(document, {
       subtree: true,
       attributes: true,
@@ -330,9 +336,13 @@ test("a short message sizes its frame to the content without a reserved minimum"
     .toBe(content);
   expect(content).toBeGreaterThan(0);
   expect(content).toBeLessThan(200);
-  const heights = (await page.evaluate(() =>
-    Reflect.get(window, "frameHeights"),
-  )) as number[];
+  const heights = await frame.evaluate(
+    (element) =>
+      (Reflect.get(window, "frameHeights") as WeakMap<Element, number[]>).get(
+        element,
+      ) ?? [],
+  );
+  expect(heights.length).toBeGreaterThan(0);
   expect(Math.max(...heights)).toBeLessThanOrEqual(content);
 });
 test("iframe appearance and tokens update live without restarting the frame", async ({
