@@ -133,7 +133,9 @@ export function startField(
   function tick(now: number) {
     raf = 0;
     if (last) sampleCost(now - last);
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+    // The integrators are exact for any step, so a slow device keeps real time and still settles
+    // in about a second; the cap only bounds a single main-thread stall.
+    const dt = last ? Math.min(0.5, (now - last) / 1000) : 1 / 60;
     last = now;
     state = advance(state, dt, now);
     draw(now);
