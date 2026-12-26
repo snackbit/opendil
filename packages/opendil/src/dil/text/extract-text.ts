@@ -139,7 +139,17 @@ export function extractDilText(
   while (stack.length) {
     const node = stack.pop()!;
     if (node.kind === "markdown") {
-      addMarkdown(node.text, node.expressions);
+      const ids = children.get(node.id);
+      if (!ids) addMarkdown(node.text, node.expressions);
+      else {
+        const parts = node.text.split(/(\0\d+END)/);
+        for (const part of parts.reverse()) {
+          const index = /^\0(\d+)END$/.exec(part);
+          const id = index && ids[Number(index[1])];
+          const child = id && nodes[id];
+          stack.push(child || { ...node, id: -1, text: part });
+        }
+      }
       continue;
     }
     if (node.kind === "element") {

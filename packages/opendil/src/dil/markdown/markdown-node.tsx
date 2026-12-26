@@ -34,11 +34,14 @@ import { decodeLiteralMarkdown } from "./literal-markdown";
 import type { DilMarkdownComponents } from "./markdown-components";
 import type { DilNode } from "../parser/types";
 import type { DilDocument } from "../runtime/document";
+import { NodeView } from "../view/node-view";
 
 const NO_COMPONENTS: DilMarkdownComponents = Object.freeze({});
 /** Per-block and per-node cap on displayed Markdown text. */
 const MAX_DISPLAYED_TEXT = 65536;
 interface ExpressionContextValue {
+  parent: number;
+  instance: string;
   /** Source position of the Markdown node, for problem reports. */
   offset: number;
   expressions: readonly string[];
@@ -103,10 +106,41 @@ function ExpressionText({ index, token }: { index: number; token: string }) {
     </RenderLimit>
   );
 }
+// Only parser-owned slots can reference child nodes. A source document may
+// contain literal placeholder-looking text, including decoded HTML entities.
+const inlinePrefix =
+  "DILC" + crypto.getRandomValues(new Uint32Array(4)).join("") + "X";
+const inlineTokens = new RegExp(`(DILX\\d+END|${inlinePrefix}\\d+END)`, "g");
+function InlineComponent({ index, token }: { index: number; token: string }) {
+  const { document, parent, scope, instance } = useExpressions();
+  const children = useStore(document.node(parent), (state) => state.children);
+  return index < children.length ? (
+    <NodeView
+      id={children.get(index)}
+      document={document}
+      scope={scope}
+      instance={instance}
+      inline
+    />
+  ) : (
+    token
+  );
+}
 function expressionChildren(children: ReactNode): ReactNode {
   return Children.map(children, (child) => {
     if (typeof child === "string")
-      return child.split(/(DILX\d+END)/g).map((part, key) => {
+      return child.split(inlineTokens).map((part, key) => {
+        const component =
+          part.startsWith(inlinePrefix) &&
+          /^([0-9]+)END$/.exec(part.slice(inlinePrefix.length));
+        if (component)
+          return (
+            <InlineComponent
+              key={key}
+              index={Number(component[1])}
+              token={part}
+            />
+          );
         const match = /^DILX(\d+)END$/.exec(part);
         return match ? (
           <ExpressionText key={key} index={Number(match[1])} token={part} />
@@ -164,7 +198,10 @@ export function MarkdownNode({
   const oversized = node.text.length > MAX_DISPLAYED_TEXT;
   const source = oversized
     ? ""
-    : normalizeMarkdown(node.text, indentation ?? 0);
+    : normalizeMarkdown(
+        node.text.replaceAll("\0", inlinePrefix),
+        indentation ?? 0,
+      );
   const snapshot = useMarkdownSnapshot(
     source,
     node.status !== "streaming",
@@ -189,11 +226,13 @@ export function MarkdownNode({
   const context = useMemo(
     () => ({
       offset: node.offset,
+      parent: node.id,
+      instance,
       expressions: node.expressions,
       document,
       scope,
     }),
-    [node.offset, node.expressions, document, scope],
+    [node.id, instance, node.offset, node.expressions, document, scope],
   );
   if (!node.text.trim()) return null;
   if (oversized)

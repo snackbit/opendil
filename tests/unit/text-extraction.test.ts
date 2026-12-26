@@ -139,3 +139,11 @@ describe("extractDilText", () => {
     },
   );
 });
+
+it("reads Markdown cell widgets once in order and preserves literal tokens", () => {
+  const text = extractDilText(
+    "| A | B |\n|---|---|\n| DILC0END | <badge>Ready</badge> and <text>waiting</text> |",
+  ).text;
+  expect(text).toMatch(/DILC0END[\s\S]*Ready[\s\S]*and[\s\S]*waiting/);
+  expect(text.match(/Ready/g)).toHaveLength(1);
+});

@@ -303,3 +303,26 @@ test("the wheel scrolls past the node graph; focus or Ctrl+wheel zooms it", asyn
   await expect.poll(zoom).not.toBe(focusedZoom);
   expect(await scrolled()).toBe(focusedTop);
 });
+
+test("keeps badges in Markdown table cells", async ({ page }) => {
+  const output = await hostWorkbench(page);
+  await replaceSource(
+    page,
+    page.getByRole("textbox", { name: "DIL source", exact: true }),
+    [
+      "| Prüfung | Ergebnis |",
+      "|---|---|",
+      "| Prozess-UID | `65532` |",
+      '| `/bacon/identity/passwd` | <badge color="success">Benutzer vorhanden</badge> |',
+      '| `/etc/passwd` | <badge color="danger">Benutzer fehlt</badge> |',
+      '| `getent passwd 65532` | <badge color="danger">Fehlgeschlagen</badge> |',
+      '| `ssh -V` | <badge color="danger">No user exists</badge> |',
+      "",
+      "Weiter",
+    ].join("\n"),
+  );
+  const table = output.getByRole("table");
+  await expect(table.getByRole("row")).toHaveCount(6);
+  await expect(table.getByRole("cell")).toHaveCount(10);
+  await expect(table.getByRole("cell").last()).toHaveText("No user exists");
+});

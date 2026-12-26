@@ -19,7 +19,11 @@ export function nodeCost(
   if (!state) return 1;
   const { node, children } = state;
   if (node.kind === "markdown")
-    return node.text.trim() ? 1 + Math.ceil(node.text.length / 64) : 0;
+    return node.text.trim()
+      ? 1 +
+          Math.ceil(node.text.length / 64) +
+          childrenCost(document, children.toArray(), scope, svg, limit - 1)
+      : 0;
   if (node.kind === "pending") return 1;
   if (node.kind === "if") {
     for (const child of children.toArray()) {
