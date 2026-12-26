@@ -12,6 +12,7 @@ export function nodeCost(
   scope: Scope,
   svg: boolean,
   limit: number,
+  measureRepeat = false,
 ): number {
   if (limit < 1) return 1;
   const state = document.nodes.get(id);
@@ -57,6 +58,7 @@ export function nodeCost(
         svg,
         limit - total,
       );
+      if (!measureRepeat && virtualRepeat(items.length, total, svg)) return 1;
       if (total > limit) break;
     }
     return total;
@@ -77,6 +79,10 @@ export function nodeCost(
       limit - 1,
     )
   );
+}
+/** A dense repeat can consume most of the mounted budget with few groups. */
+export function virtualRepeat(count: number, cost: number, svg: boolean) {
+  return !svg && (count > 100 || (count > 8 && cost > 500));
 }
 export function childrenCost(
   document: CostDocument,

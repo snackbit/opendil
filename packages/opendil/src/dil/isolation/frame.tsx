@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { MessageRenderer } from "../message-renderer";
+import { CustomizationContext } from "../customization";
 import {
   OverlayRoomContext,
   UiScope,
@@ -29,6 +30,7 @@ let theme: FrameTheme = { appearance: "light", tokens: {} };
 let message:
   | {
       source: string;
+      debug: boolean;
       updateInterval: UpdateInterval;
       isStreaming: boolean;
       showStatus: boolean;
@@ -103,13 +105,17 @@ function render() {
           appearance={theme.appearance}
           tokens={theme.tokens}
         >
-          <MessageRenderer
-            updateInterval={message.updateInterval}
-            text={message.source}
-            isStreaming={message.isStreaming}
-            showStatus={message.showStatus}
-            progressiveReveal={message.progressiveReveal}
-          />
+          <CustomizationContext.Provider
+            value={{ diagnostics: { console: message.debug } }}
+          >
+            <MessageRenderer
+              updateInterval={message.updateInterval}
+              text={message.source}
+              isStreaming={message.isStreaming}
+              showStatus={message.showStatus}
+              progressiveReveal={message.progressiveReveal}
+            />
+          </CustomizationContext.Provider>
         </UiScope>
       </OverlayRoomContext.Provider>
     </RendererEnvironmentContext.Provider>,
@@ -167,6 +173,7 @@ function connect(next: MessagePort) {
       source += data.suffix;
       message = {
         source,
+        debug: "debug" in data && data.debug === true,
         updateInterval,
         isStreaming: "isStreaming" in data && data.isStreaming === true,
         showStatus: !("showStatus" in data) || data.showStatus === true,

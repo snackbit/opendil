@@ -29,6 +29,7 @@ import { childrenCost } from "../runtime/view-cost";
 import { VirtualPresentation } from "./reveal/presentation";
 
 export interface VirtualFlowProps {
+  dense?: boolean;
   identity?: string;
   count: number;
   childIds?: ChildList;
@@ -39,6 +40,7 @@ export interface VirtualFlowProps {
   itemKey?: (index: number) => string | number;
 }
 export function VirtualFlow({
+  dense = false,
   identity,
   count,
   childIds,
@@ -48,7 +50,7 @@ export function VirtualFlow({
   renderItem,
   itemKey,
 }: VirtualFlowProps) {
-  const enabled = count > 100;
+  const enabled = count > 100 || dense;
   const painted = useRef(false),
     previousCount = useRef(0);
   useLayoutEffect(() => {
@@ -150,8 +152,8 @@ export function VirtualFlow({
       : {}),
     count,
     enabled,
-    estimateSize: () => 140,
-    overscan: 5,
+    estimateSize: () => (dense ? 400 : 140),
+    overscan: dense ? 1 : 5,
     scrollMargin: margin,
     getItemKey,
     rangeExtractor,
@@ -364,7 +366,7 @@ export function VirtualFlow({
         >
           <RenderAllowance.Provider
             value={
-              enabled
+              enabled && !dense
                 ? Math.floor(allowance / Math.max(1, activeItems.length))
                 : allowance
             }

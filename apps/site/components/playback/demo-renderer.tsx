@@ -50,6 +50,7 @@ export function DemoRenderer({
   onCommit?: ((detail: RendererMetrics) => void) | undefined;
   ref?: Ref<DilRendererHandle> | undefined;
   text: string;
+  debug?: boolean;
   isStreaming?: boolean;
   progressiveReveal?: ProgressiveReveal;
   autoScroll?: AutoScroll;

@@ -27,6 +27,7 @@ export function Answer({ text, streaming, latest, dark }: AnswerProps) {
         onFollowChange={setFollowing}
         appearance={dark ? "dark" : "light"}
         tokens={{ "--background": "transparent" }}
+        debug
         onError={(error) => logAnswerProblem(error.kind, error.message)}
       />
       {latest && streaming && !following && (

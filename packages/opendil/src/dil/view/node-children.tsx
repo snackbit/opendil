@@ -32,6 +32,14 @@ function DocumentFlow({
   const children = useStore(document.flowChildren(parent));
   return (
     <VirtualFlow
+      dense={
+        document.nodes.get(parent)?.node.kind === "root" &&
+        children.length > 8 &&
+        document.nodes.size - children.length > 250 &&
+        Array.from(document.nodes.values()).filter(
+          ({ node }) => node.kind === "each",
+        ).length > 12
+      }
       count={children.length}
       childIds={children}
       document={document}

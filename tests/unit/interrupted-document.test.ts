@@ -431,6 +431,7 @@ describe("host-controlled diagnostics", () => {
           text,
           isStreaming,
           showStatus: false,
+          debug: true,
           diagnostics,
           components: { Broken },
         }),
@@ -440,6 +441,36 @@ describe("host-controlled diagnostics", () => {
     [...mount.querySelectorAll(`[data-problem="${scope}"]`)].map((element) =>
       element.getAttribute("data-error-code"),
     );
+  it("windows a long answer with few direct children and many nested nodes", async () => {
+    const section =
+      "<box>{#each [1,2] as i}<text>Group</text>{/each}" +
+      "<text>Building</text>".repeat(32) +
+      "</box>";
+    await show(section.repeat(14));
+    await vi.waitFor(() =>
+      expect(mount.querySelector('[data-virtualized="true"]')).not.toBeNull(),
+    );
+    expect(shown).toHaveLength(0);
+  });
+  it("keeps diagnostic details private by default", async () => {
+    const report = vi.fn();
+    await act(() =>
+      root.render(
+        createElement(DilRenderer, {
+          mode: "host",
+          text: "<Unknown/>",
+          onError: report,
+          diagnostics,
+        }),
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(mount.textContent).toContain("couldn't be shown"),
+    );
+    expect(report).not.toHaveBeenCalled();
+    expect(shown).toHaveLength(0);
+    expect(warn).not.toHaveBeenCalled();
+  });
   it("renders part and document problems with their codes and logs nothing", async () => {
     await show("<slider max=5/><Unknown/><Broken/>\n\n<grid><box>Cut");
     await vi.waitFor(() =>

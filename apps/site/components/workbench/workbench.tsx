@@ -317,6 +317,7 @@ export function Workbench({ initialId, source: original }: WorkbenchProps) {
                   autoScroll={scrolling}
                   onFollowChange={setFollowing}
                   updateInterval={updateInterval}
+                  debug
                   onError={report}
                 />
               )}

@@ -43,7 +43,7 @@ async function show(text: string, onError?: (error: DilRenderError) => void) {
         mode: "host",
         text,
         showStatus: false,
-        ...(onError ? { onError } : {}),
+        ...(onError ? { onError, debug: true } : {}),
       }),
     ),
   );

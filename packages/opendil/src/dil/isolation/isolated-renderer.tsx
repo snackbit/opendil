@@ -38,6 +38,7 @@ import {
 export interface IsolatedRendererProps {
   ref?: Ref<DilRendererHandle> | undefined;
   text: string;
+  debug?: boolean;
   isStreaming?: boolean;
   showStatus?: boolean;
   progressiveReveal?: ProgressiveReveal;
@@ -55,6 +56,7 @@ export interface IsolatedRendererProps {
 export function IsolatedRenderer({
   ref,
   text,
+  debug = true,
   isStreaming = false,
   showStatus = true,
   progressiveReveal = false,
@@ -76,7 +78,9 @@ export function IsolatedRenderer({
     const { tokens: valid, rejected } = readThemeTokens(JSON.parse(tokenKey));
     return { appearance, tokens: valid, rejected };
   }, [appearance, tokenKey]);
-  useEffect(() => reportRejectedTokens(theme.rejected), [theme]);
+  useEffect(() => {
+    if (debug) reportRejectedTokens(theme.rejected);
+  }, [theme, debug]);
   const [rendered, setRendered] = useState(!isStreaming);
   const [streamed, setStreamed] = useState(isStreaming);
   useEffect(() => {
@@ -145,6 +149,7 @@ export function IsolatedRenderer({
     if (port.current) {
       port.current.postMessage({
         type: "source",
+        debug,
         suffix: text.slice(sentText.current.length),
         isStreaming,
         showStatus,
@@ -153,7 +158,7 @@ export function IsolatedRenderer({
       });
       sentText.current = text;
     }
-  }, [text, isStreaming, showStatus, progressiveReveal, updateInterval]);
+  }, [text, isStreaming, showStatus, progressiveReveal, updateInterval, debug]);
   // The src whose frame document has announced itself. When the effect runs
   // again for the same mounted document (React <Activity>, back/forward
   // navigation), the renderer reconnects instead of re-proving the frame.
@@ -164,7 +169,7 @@ export function IsolatedRenderer({
     let connectedInstance: unknown;
     const fail = () => {
       if (channel) return;
-      reportStartupFailure(url);
+      if (debug) reportStartupFailure(url);
       setStartupFailure(startupFailureMessage(url));
     };
     let loadTimer: ReturnType<typeof setTimeout> | undefined;
@@ -209,6 +214,7 @@ export function IsolatedRenderer({
       next.port1.postMessage(themeMessage(latestTheme.current));
       next.port1.postMessage({
         type: "source",
+        debug,
         suffix: latest.current.text,
         isStreaming: latest.current.isStreaming,
         showStatus: latest.current.showStatus,
@@ -240,7 +246,8 @@ export function IsolatedRenderer({
         data.type === "dil-ready" &&
         (!channel || instance !== connectedInstance)
       ) {
-        checkFrameVersion(url, "version" in data ? data.version : undefined);
+        if (debug)
+          checkFrameVersion(url, "version" in data ? data.version : undefined);
         connect(event.source, instance);
       }
     };
@@ -322,7 +329,7 @@ export function IsolatedRenderer({
       channel?.port1.close();
       port.current = null;
     };
-  }, [pauseFollow, report, src, scroller]);
+  }, [pauseFollow, report, src, scroller, debug]);
   const oversized = text.length > 5_000_000;
   // Errors found outside the frame reach onError once each, like the frame's own.
   useEffect(() => {
@@ -356,7 +363,11 @@ export function IsolatedRenderer({
       data-theme={theme.appearance}
       style={theme.tokens}
     >
-      {alert && <p role="alert">{alert}</p>}
+      {alert && (
+        <p role="alert">
+          {debug ? alert : "Some content could not be displayed."}
+        </p>
+      )}
       <iframe
         ref={frame}
         title="DIL message"
