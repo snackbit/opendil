@@ -1,5 +1,11 @@
 # @snackbit/opendil
 
+## 0.5.1
+
+### Patch Changes
+
+- 275f91f: Keep inline components such as badges inside Markdown table cells during streaming and after completion.
+
 ## 0.5.0
 
 ### Minor Changes
