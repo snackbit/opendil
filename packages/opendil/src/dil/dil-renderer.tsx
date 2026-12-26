@@ -139,11 +139,13 @@ interface DilCommonProps {
    * chosen at runtime can always pass the app's runtime location.
    */
   runtimeBaseUrl?: string | undefined;
+  /** Opt into diagnostic callbacks, custom problem views and console reports. Defaults to false. */
+  debug?: boolean;
   onFollowChange?: (following: boolean) => void;
   onInput?: (detail: { length: number }) => void;
   onCommit?: (detail: RendererMetrics) => void;
   /**
-   * Receives each distinct problem once, with a stable `code`, a
+   * With debug enabled, receives each distinct problem once, with a stable `code`, a
    * developer-facing message and, for parse problems, the offset in `text`.
    * Readers see short generic wording instead, or the `diagnostics.Problem`
    * component. Syntax problems and documents that ended with unfinished
@@ -249,7 +251,14 @@ export function DilRenderer(props: DilRendererProps) {
       throw new Error(
         `OpenDIL customization (${unsupported.join(", ")}) requires mode="host" or mode="shadow".`,
       );
-    return <IsolatedRenderer {...props} updateInterval={updateInterval} />;
+    return (
+      <IsolatedRenderer
+        {...props}
+        debug={props.debug ?? false}
+        onError={props.debug ? props.onError : undefined}
+        updateInterval={updateInterval}
+      />
+    );
   }
   // The boundary stays in place after the code loads, so the tree keeps its
   // shape and hydration matches the server. It also catches custom components
@@ -273,13 +282,17 @@ export function DilRenderer(props: DilRendererProps) {
         cacheKey={props.cacheKey}
         snapshot={props.snapshot}
         onSnapshot={props.onSnapshot}
-        onError={props.onError}
+        onError={props.debug ? props.onError : undefined}
         components={props.components}
         componentConfig={props.componentConfig}
         classNames={props.classNames}
         slots={props.slots}
         markdownComponents={props.markdownComponents}
-        diagnostics={props.diagnostics}
+        diagnostics={
+          props.debug
+            ? { console: true, ...props.diagnostics }
+            : { console: false }
+        }
         uiPrimitives={props.uiPrimitives}
         onOpenDiagram={props.onOpenDiagram}
         className={props.className}

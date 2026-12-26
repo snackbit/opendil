@@ -7,7 +7,7 @@ import type { Scope } from "../runtime/expressions";
 import { NodeChildren } from "./node-children";
 import { VirtualFlow } from "./virtual-flow";
 import { RenderAllowance, RenderExceeded } from "./render-limit";
-import { nodeCost } from "../runtime/view-cost";
+import { nodeCost, virtualRepeat } from "../runtime/view-cost";
 
 interface RepeatedNodesProps {
   node: DilNode;
@@ -94,9 +94,11 @@ export function RepeatedNodes(props: RepeatedNodesProps) {
   if (svg && items.length > 1000) return <RenderExceeded document={document} />;
   // A repeat expands a complete template, never thousands of partial shells.
   if (node.status === "streaming" || node.status === "incomplete") return null;
-  if (items.length > 100 && !svg)
+  const cost = nodeCost(document, node.id, scope, svg, allowance, true);
+  if (virtualRepeat(items.length, cost, svg))
     return (
       <VirtualFlow
+        dense={items.length <= 100}
         identity={"repeat:" + node.id + ":" + instance}
         count={items.length}
         document={document}
@@ -106,13 +108,9 @@ export function RepeatedNodes(props: RepeatedNodesProps) {
         itemKey={getKey}
       />
     );
-  if (nodeCost(document, node.id, scope, svg, allowance) > allowance)
-    return <RenderExceeded document={document} />;
+  if (cost > allowance) return <RenderExceeded document={document} />;
   return items.map((item: unknown, index: number) => (
-    <RenderAllowance.Provider
-      key={getKey(index)}
-      value={Math.floor(Math.max(0, allowance - 1) / Math.max(1, items.length))}
-    >
+    <RenderAllowance.Provider key={getKey(index)} value={allowance - 1}>
       <RepeatedItem
         node={node}
         item={item}

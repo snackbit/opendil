@@ -118,6 +118,7 @@ describe("rendering a <Markdown> block", () => {
           mode: "host",
           text: literalMarkdown(markdown),
           showStatus: false,
+          debug: true,
           onError: (error) => errors.push(error),
           components: {
             Button: () => createElement("button", null, "Host button"),
@@ -144,6 +145,7 @@ describe("rendering a <Markdown> block", () => {
           mode: "host",
           text: literalMarkdown("Kept intro\n\n" + long + "\n\nKept outro"),
           showStatus: false,
+          debug: true,
           onError: (error) => errors.push(error),
         }),
       ),

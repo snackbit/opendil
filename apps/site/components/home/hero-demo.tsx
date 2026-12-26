@@ -168,15 +168,22 @@ function StreamingExample({
   }, [start]);
   const received = showAll ? source.length : run > 0 ? offset : 0;
   const done = received === source.length;
+  // The replay rate and the example picker count tokens. Character lengths
+  // vary across tokens, especially around indentation and Unicode.
+  const fraction = done
+    ? 1
+    : replay.benchmark
+      ? received / source.length
+      : known.indexOf(received) / (known.length - 1);
   useEffect(() => {
     publishStream({
-      fraction: received / source.length,
+      fraction,
       running: running && !done,
       run,
       exampleId: example.id,
       ...(run > 0 && trigger.current ? { trigger: trigger.current } : {}),
     });
-  }, [received, source.length, running, done, run, example.id]);
+  }, [fraction, running, done, run, example.id]);
   const output = useRef<HTMLDivElement>(null);
   usePreviewFollow(
     output,
@@ -193,7 +200,7 @@ function StreamingExample({
       rootRef={root}
       outputRef={output}
       scrollPadding={options.scrollPadding}
-      fraction={received / source.length}
+      fraction={fraction}
       run={run}
       selection={
         <>

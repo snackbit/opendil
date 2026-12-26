@@ -202,7 +202,7 @@ function StopProbe({mode}: {mode: "isolated" | "host" | "shadow"}) {
   const [streaming, setStreaming] = useState(true);
   const [problems, setProblems] = useState<DilRenderError[]>([]);
   const text = '<slider max=5 value="1"/><grid><box border>First card</box><box border>Thi';
-  const props = { text, isStreaming: streaming, onError: (problem: DilRenderError) => setProblems(list => [...list, problem]) };
+  const props = { text, isStreaming: streaming, debug: true, onError: (problem: DilRenderError) => setProblems(list => [...list, problem]) };
   return <section aria-label={mode + " stop"}><button onClick={() => setStreaming(false)}>Stop</button><output aria-label={mode + " problems"}>{problems.map(problem => problem.kind + "@" + problem.offset).join(" ")}</output>{mode === "isolated" ? <DilRenderer {...props} runtimeBaseUrl="/consumer/opendil/" /> : <DilRenderer {...props} mode={mode} />}</section>;
 }
 function Link({ href, children }: DilMarkdownLinkProps) { return <a href={href}>{children}</a>; }
@@ -213,7 +213,7 @@ const diagnostics = { console: false, Problem };
 function InheritProbe() {
   return <section aria-label="inherit probe" style={{ ["--foreground" as string]: "rgb(7, 8, 9)" }}>
     <MarkdownRenderer text={"[Package docs](https://example.com/docs) <Button onClick={go}/>"} markdownComponents={markdownComponents} theme="inherit" />
-    <DilRenderer mode="host" theme="inherit" showStatus={false} markdownComponents={markdownComponents} diagnostics={diagnostics} text={"Inherited [link](https://example.com/dil)\\n\\n<Unknown/>\\n\\n" + literalMarkdown("Literal {1+1}")} />
+    <DilRenderer mode="host" debug theme="inherit" showStatus={false} markdownComponents={markdownComponents} diagnostics={diagnostics} text={"Inherited [link](https://example.com/dil)\\n\\n<Unknown/>\\n\\n" + literalMarkdown("Literal {1+1}")} />
     <DilRenderer mode="host" showStatus={false} text="Stock text" />
   </section>;
 }

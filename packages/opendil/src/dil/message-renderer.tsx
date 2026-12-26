@@ -111,7 +111,9 @@ function DocumentFeedback({
             role="alert"
             className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm text-destructive"
           >
-            {error.message}
+            {document.console
+              ? error.message
+              : "Some content could not be displayed."}
           </div>
         ))}
       {/* The calling control shows clipboard outcomes; this region announces
