@@ -35,7 +35,13 @@ export class ParserTree {
     this.finish(this.parent);
     this.stack.pop();
   }
-  create(kind: NodeKind, name: string, offset: number, attach = true): DilNode {
+  create(
+    kind: NodeKind,
+    name: string,
+    offset: number,
+    attach = true,
+    parent = this.parent,
+  ): DilNode {
     if (this.nodes.length >= this.maxNodes)
       throw new ParseLimit("parser-node-limit", offset);
     if (attach && this.stack.length >= MAX_DEPTH)
@@ -55,8 +61,8 @@ export class ParserTree {
     this.children.set(node.id, []);
     this.touch(node);
     if (attach) {
-      this.children.get(this.parent)?.push(node.id);
-      this.links.push({ parent: this.parent, child: node.id });
+      this.children.get(parent)?.push(node.id);
+      this.links.push({ parent, child: node.id });
     }
     return node;
   }

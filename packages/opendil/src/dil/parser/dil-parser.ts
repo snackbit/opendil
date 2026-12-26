@@ -23,6 +23,16 @@ import { CUT, RAW_TAGS, rawClosing } from "./raw-body";
 type Mode = "text" | "tag" | "brace" | "code" | "fence" | "span" | "literal";
 type Step = typeof WAIT | undefined;
 const MAX_SPAN_RUN = 16;
+const INLINE_COMPONENTS = new Set([
+  "badge",
+  "icon",
+  "text",
+  "caption",
+  "label",
+  "button",
+  "checkbox",
+  "radio",
+]);
 export interface DilParserOptions {
   /** Host-registered component names; lowercase ones become DIL tags. */
   components?: readonly string[];
@@ -79,7 +89,7 @@ export class DilParser {
     const text = this.source.slice(this.textStart, end);
     if (text) {
       const node = this.markdown();
-      node.text += text;
+      node.text += text.replaceAll("\0", "\uFFFD");
       this.tree.touch(node);
     }
     this.textStart = end;
@@ -440,14 +450,31 @@ export class DilParser {
       return;
     }
     this.flushText(this.cursor);
-    this.finishMarkdown();
+    // Keep the entire pipe row in one GFM input. Component bodies are parsed
+    // independently, so their own pipes cannot change the column count.
+    const last = this.tree.children.get(this.tree.parent)?.at(-1);
+    const previous = last === undefined ? undefined : this.tree.nodes[last];
+    const cell =
+      !tag.closing &&
+      INLINE_COMPONENTS.has(tag.name) &&
+      previous?.kind === "markdown" &&
+      previous.status === "streaming" &&
+      previous.text.lastIndexOf("|") > previous.text.lastIndexOf("\n")
+        ? previous
+        : undefined;
+    if (!cell) this.finishMarkdown();
     this.tokenStart = this.cursor;
     this.mode = "tag";
     this.lexical = new LexicalState();
     this.cursor++;
     this.tokenNode = tag.closing
       ? -1
-      : this.tree.create("pending", tag.name, this.tokenStart).id;
+      : this.tree.create("pending", tag.name, this.tokenStart, true, cell?.id)
+          .id;
+    if (cell) {
+      cell.text += `\0${this.tree.children.get(cell.id)!.length - 1}END`;
+      this.tree.touch(cell);
+    }
   }
 
   private startLiteral(tag: LiteralTag) {
