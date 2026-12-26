@@ -1,5 +1,11 @@
 # @snackbit/opendil
 
+## 0.5.0
+
+### Minor Changes
+
+- 833f0d8: Virtualize expensive repeated groups and allow uneven nested groups to use the available document budget. Set `debug` on DilRenderer to receive diagnostic callbacks, console reports and custom problem details.
+
 ## 0.4.3
 
 ### Patch Changes
